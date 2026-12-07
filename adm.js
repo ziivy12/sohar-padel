@@ -34,8 +34,8 @@ function showAdmin(){
 }
 document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.tabs button').forEach(x => x.classList.remove('on')); b.classList.add('on');
-  ['list','day','set'].forEach(t => $('t-'+t).classList.toggle('hide', t!==b.dataset.t));
-  renderAdmin();
+  ['list','day','stats','set'].forEach(t => $('t-'+t).classList.toggle('hide', t!==b.dataset.t));
+  if (b.dataset.t==='stats') loadStats(); else renderAdmin();
 });
 async function shift(n){ ad.day = key(addD(parse(ad.day), n)); await ensureDay(ad.day); renderAdmin(); }
 $('dPrev').onclick = $('d2Prev').onclick = () => shift(-1);
@@ -187,6 +187,87 @@ $('eSave').onclick = async () => {
 $('outAll').onclick = async () => { const b = $('outAll'); if (b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = 'متأكد؟ اضغط مرة ثانية'; return; }
   b.disabled = true; try { await arpc('padel_admin_logout_all', {}); toast('تم تسجيل الخروج من كل الأجهزة الثانية'); } catch(e){ toast(e.msg); }
   b.disabled = false; b.dataset.sure = ''; b.textContent = 'خروج من كل الأجهزة الثانية'; };
+
+/* ================= STATS ================= */
+const stR = { from: null, to: null, preset: 'month' };
+(function(){ const t = today0(); let h = '<option value="">اختر…</option>';
+  for (let i = 2; i >= -24; i--){ const d = new Date(t.getFullYear(), t.getMonth() + i, 1); h += `<option value="${key(d).slice(0,7)}">${MN[d.getMonth()]} ${AR(d.getFullYear())}</option>`; }
+  $('stMonth').innerHTML = h; })();
+function presetRange(p){
+  const t = today0(), y = t.getFullYear(), m = t.getMonth();
+  if (p==='today') return [key(t), key(t)];
+  if (p==='week') return [key(addD(t, -t.getDay())), key(addD(t, 6 - t.getDay()))];
+  if (p==='last') return [key(new Date(y, m-1, 1)), key(new Date(y, m, 0))];
+  if (p==='year') return [key(new Date(y, 0, 1)), key(new Date(y, 11, 31))];
+  return [key(new Date(y, m, 1)), key(new Date(y, m+1, 0))];
+}
+function setRange(from, to, preset){
+  stR.from = from; stR.to = to; stR.preset = preset || '';
+  document.querySelectorAll('#stPre button').forEach(x => x.classList.toggle('on', x.dataset.p===stR.preset));
+  $('stFrom').value = from; $('stTo').value = to;
+  $('stMonth').value = preset==='month-pick' || /^\d{4}-\d{2}-01$/.test(from) && key(new Date(+from.slice(0,4), +from.slice(5,7), 0))===to ? from.slice(0,7) : '';
+  loadStats();
+}
+$('stPre').onclick = e => { const b = e.target.closest('[data-p]'); if (!b) return; const [f,t] = presetRange(b.dataset.p); setRange(f, t, b.dataset.p); };
+$('stMonth').onchange = () => { const v = $('stMonth').value; if (!v) return; const [y,m] = v.split('-').map(Number);
+  setRange(key(new Date(y, m-1, 1)), key(new Date(y, m, 0)), 'month-pick'); };
+$('stFrom').onchange = $('stTo').onchange = () => { let f = $('stFrom').value, t = $('stTo').value; if (!f || !t) return;
+  if (f > t) [f, t] = [t, f]; setRange(f, t, ''); };
+const money = n => AR(Math.round(+n * 1000) / 1000) + ' ر.ع';
+const rangeTxt = (f, t) => f===t ? dateTxt(f) : AR(+f.slice(8)) + ' ' + MN[+f.slice(5,7)-1] + (f.slice(0,4)!==t.slice(0,4) ? ' ' + AR(f.slice(0,4)) : '') + ' – ' + AR(+t.slice(8)) + ' ' + MN[+t.slice(5,7)-1] + ' ' + AR(t.slice(0,4));
+let stSeq = 0;
+async function loadStats(){
+  if (!stR.from){ const [f,t] = presetRange('month'); stR.from = f; stR.to = t; $('stFrom').value = f; $('stTo').value = t; $('stMonth').value = f.slice(0,7); }
+  $('stLbl').textContent = rangeTxt(stR.from, stR.to);
+  const seq = ++stSeq; $('stOut').innerHTML = '<div class="empty">جاري الحساب…</div>';
+  let j; try { j = await arpc('padel_admin_stats', { p_from: stR.from, p_to: stR.to }); } catch(e){ if (seq===stSeq) $('stOut').innerHTML = `<div class="empty">${esc(e.msg)}</div>`; return; }
+  if (seq===stSeq) renderStats(j);
+}
+$('stOut').onclick = e => { const c = e.target.closest('[data-tip]'); if (c) toast(c.dataset.tip); };
+function hbars(rows){ const mx = Math.max(1, ...rows.map(r => r[1]));
+  return rows.map(([l, n, extra]) => `<div class="hb"><span>${l}</span><div><i style="width:${Math.round(n/mx*100)}%"></i></div><b>${AR(n)}${extra?`<small>${extra}</small>`:''}</b></div>`).join(''); }
+function renderStats(j){
+  const total = j.confirmed, hrs = Math.round(j.minutes / 6) / 10;
+  if (!total && !j.pending && !j.cancelled){ $('stOut').innerHTML = '<div class="empty">ما في حجوزات في هذي الفترة</div>'; return; }
+  const cashP = +j.revenue ? Math.round(+j.cash / +j.revenue * 100) : 0;
+  let h = `<div class="kpis">
+    <div class="kpi big"><small>الدخل المؤكد</small><b>${money(j.revenue)}</b></div>
+    <div class="kpi"><small>الحجوزات المؤكدة</small><b>${AR(total)}</b></div>
+    <div class="kpi"><small>ساعات اللعب</small><b>${AR(hrs)}</b></div>
+    <div class="kpi"><small>عدد اللاعبين</small><b>${AR(j.players)}</b></div>
+    <div class="kpi"><small>متوسط الحجز</small><b>${total ? AR((+j.revenue / total).toFixed(1).replace(/\.0$/,'')) + ' ر.ع' : '—'}</b></div>
+  </div>
+  <div class="set"><h3>طريقة الدفع</h3>
+    <div class="split"><i style="width:${cashP}%"></i></div>
+    <div class="split-l"><span><em class="c1"></em>كاش <b>${money(j.cash)}</b></span><span><em class="c2"></em>تحويل <b>${money(j.bank)}</b></span></div></div>
+  <div class="g2 mini">
+    <div class="kpi warn"><small>بانتظار التأكيد</small><b>${AR(j.pending)}</b><small>${+j.pendingAmt ? 'مبلغ متوقع ' + money(j.pendingAmt) : ''}</small></div>
+    <div class="kpi bad"><small>ملغية</small><b>${AR(j.cancelled)}</b><small>${total + j.cancelled ? 'نسبة الإلغاء ' + AR(Math.round(j.cancelled / (total + j.cancelled) * 100)) + '٪' : ''}</small></div>
+  </div>`;
+  if (j.series.length){
+    // fill the gaps so the chart is a real timeline
+    const have = Object.fromEntries(j.series.map(s => [s.k, s])), full = [];
+    if (j.monthly){ let d = new Date(+stR.from.slice(0,4), +stR.from.slice(5,7)-1, 1); const end = stR.to.slice(0,7);
+      for (let i = 0; i < 140 && key(d).slice(0,7) <= end; i++, d = new Date(d.getFullYear(), d.getMonth()+1, 1)){ const k = key(d).slice(0,7); full.push(have[k] || { k, n: 0, amt: 0 }); } }
+    else { for (let d = parse(stR.from), i = 0; key(d) <= stR.to && i < 70; d = addD(d, 1), i++){ const k = key(d); full.push(have[k] || { k, n: 0, amt: 0 }); } }
+    j.series = full;
+    const mx = Math.max(...j.series.map(s => +s.amt), 1), dense = j.series.length > 16;
+    h += `<div class="set"><h3>الدخل ${j.monthly ? 'حسب الشهر' : 'حسب اليوم'}</h3><div class="chart${dense ? ' dense' : ''}">` + j.series.map((s, i) => {
+      const lbl = j.monthly ? MN[+s.k.slice(5)-1].slice(0,3) : AR(+s.k.slice(8));
+      const tip = (j.monthly ? MN[+s.k.slice(5)-1] + ' ' + AR(s.k.slice(0,4)) : dateTxt(s.k)) + ' · ' + AR(s.n) + ' حجز · ' + money(s.amt);
+      const showL = !dense || i === 0 || (i + 1) % 5 === 0;
+      return `<div class="col" data-tip="${esc(tip)}">${dense ? '' : `<em>${+s.amt ? AR(Math.round(+s.amt)) : ''}</em>`}<i style="height:${+s.amt ? Math.max(4, Math.round(+s.amt / mx * 100)) : 0}%"></i><span>${showL ? lbl : ''}</span></div>`; }).join('') + `</div><div class="chart-n">اضغط على أي عمود لتفاصيله</div></div>`;
+  }
+  if (total){
+    const DL = { 60:'ساعة', 90:'ساعة ونص', 120:'ساعتين' };
+    h += `<div class="set"><h3>المدة</h3>${hbars(Object.entries(j.byDur).sort((a,b) => a[0]-b[0]).map(([d,n]) => [DL[d] || AR(d)+' د', n]))}</div>`;
+    h += `<div class="set"><h3>أكثر الأوقات طلبًا</h3>${hbars(j.byHour.map(x => [fmt(x.h*60).s, x.n]))}</div>`;
+    h += `<div class="set"><h3>أيام الأسبوع</h3>${hbars([0,1,2,3,4,5,6].map(d => [DN[d], j.byDow[d] || 0]))}</div>`;
+    h += `<div class="set"><h3>مصدر الحجز</h3>${hbars(Object.entries(j.bySrc).sort((a,b) => b[1]-a[1]).map(([s,n]) => [SRC[s] || s, n]))}</div>`;
+    if (j.top.length) h += `<div class="set"><h3>أكثر اللاعبين حجزًا</h3>${j.top.map((p,i) => `<div class="tp"><span>${AR(i+1)}</span><div><b>${esc(p.name)}</b><small>+968 ${esc(p.phone)}</small></div><em>${AR(p.n)} حجز · ${money(p.amt)}</em></div>`).join('')}</div>`;
+  }
+  $('stOut').innerHTML = h;
+}
 
 /* settings */
 function fillSettings(){

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9QUML4pWyaoldB5xwEMKZFJs2tYWUxDjUz83V2Sydok='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ndivzngrcfqasrrnbqpc.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="app-version" content="20261207122922">
+<meta name="app-version" content="20261207124656">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لوحة الإدارة | صحار بادل أرينا</title>
 <meta name="theme-color" content="#0f2752">
@@ -36,7 +36,7 @@
   </div>
   <div id="panel" class="wrap aw hide" style="padding-bottom:60px">
     <div class="appstrip hide" id="appStrip" data-icon="../icons/admin-192.png"></div>
-    <div class="tabs"><button data-t="list" class="on">الحجوزات</button><button data-t="day">جدول اليوم</button><button data-t="set">الإعدادات</button></div>
+    <div class="tabs"><button data-t="list" class="on">الحجوزات</button><button data-t="day">الجدول</button><button data-t="stats">الإحصائيات</button><button data-t="set">الإعدادات</button></div>
 
     <div id="t-list">
       <div class="daynav"><button id="dPrev">›</button><input type="date" id="dPick"><button id="dNext">‹</button><button class="tday" id="dToday">اليوم</button></div>
@@ -56,6 +56,20 @@
     <div id="t-day" class="hide">
       <div class="daynav"><button id="d2Prev">›</button><input type="date" id="d2Pick"><button id="d2Next">‹</button></div>
       <div class="timeline" id="timeline"></div>
+    </div>
+
+    <div id="t-stats" class="hide">
+      <div class="filters" id="stPre">
+        <button data-p="today">اليوم</button><button data-p="week">هذا الأسبوع</button><button data-p="month" class="on">هذا الشهر</button>
+        <button data-p="last">الشهر الماضي</button><button data-p="year">هذه السنة</button>
+      </div>
+      <div class="st-range">
+        <label>شهر محدد<select id="stMonth"></select></label>
+        <label>من<input type="date" id="stFrom"></label>
+        <label>إلى<input type="date" id="stTo"></label>
+      </div>
+      <div id="stLbl" class="st-lbl"></div>
+      <div id="stOut"></div>
     </div>
 
     <div id="t-set" class="hide">
