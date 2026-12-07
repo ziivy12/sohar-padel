@@ -268,3 +268,62 @@ footer .copy{font-size:12.5px}
 .map-btn span{flex:1}.map-btn b{display:block;font-size:16px;font-weight:800}.map-btn small{font-size:12.5px;opacity:.85}
 .map-btn em{font-style:normal;font-size:20px;font-weight:800;opacity:.8}
 .map-btn2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;background:#eef4ff;color:var(--blue);font-weight:800;font-size:15px;border-radius:14px;padding:13px;text-decoration:none}
+
+/* ---- theme toggle + dark mode ---- */
+.theme-btn{width:42px;height:42px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;color:#fff}
+.theme-btn svg{width:20px;height:20px}
+.theme-btn .i-sun{display:none}
+html[data-theme=dark] .theme-btn .i-sun{display:block}
+html[data-theme=dark] .theme-btn .i-moon{display:none}
+.adm-top .theme-btn{width:36px;height:36px;border-radius:10px;color:#fff}
+.adm-top .theme-btn+button{margin-inline-start:0}
+
+html[data-theme=dark]{--blue:#3f7fe3;--ink:#e7edf9;--muted:#93a1bd;--line:#26334d;--bg:#0a1120;--card:#131c2e;color-scheme:dark}
+html[data-theme=dark] body{background:var(--bg)}
+html[data-theme=dark] .card,html[data-theme=dark] .sheet,html[data-theme=dark] .stat,html[data-theme=dark] .bk,
+html[data-theme=dark] .timeline,html[data-theme=dark] .set,html[data-theme=dark] .login,html[data-theme=dark] .up,
+html[data-theme=dark] .appstrip,html[data-theme=dark] .daynav button,html[data-theme=dark] .daynav input,
+html[data-theme=dark] .filters button,html[data-theme=dark] .btn,html[data-theme=dark] .tabs button.on{background:var(--card);color:var(--ink)}
+html[data-theme=dark] .filters button.on,html[data-theme=dark] .btn.pri{background:var(--blue);color:#fff}
+html[data-theme=dark] .btn.yel{background:var(--yellow);color:var(--blue-dd)}
+html[data-theme=dark] .tabs{background:#0f1728}
+html[data-theme=dark] .tabs button.on{color:#fff}
+html[data-theme=dark] .stat b,html[data-theme=dark] .bar .sum b,html[data-theme=dark] .appstrip .as-tx b{color:#fff}
+html[data-theme=dark] .appstrip{border-color:var(--line)}
+html[data-theme=dark] .bar{background:rgba(14,21,36,.95)}
+html[data-theme=dark] .cal-h button,html[data-theme=dark] .sheet-h button,html[data-theme=dark] .bk-a button,html[data-theme=dark] .bk-a a{background:#1c2740;color:var(--ink)}
+html[data-theme=dark] .cal-h button{color:#8fb6ff}
+html[data-theme=dark] .cal .d:disabled{color:#3b4763}
+@media (hover:hover){html[data-theme=dark] .cal .d:not(:disabled):not(.on):hover{background:#1c2a47}}
+html[data-theme=dark] .dur.on,html[data-theme=dark] .srcs button.on{background:#17284a}
+html[data-theme=dark] .dur .pr,html[data-theme=dark] .step-h .side,html[data-theme=dark] .srcs button.on,
+html[data-theme=dark] .bank .num button,html[data-theme=dark] .me button,html[data-theme=dark] footer a{color:#8fb6ff}
+html[data-theme=dark] .slot.booked{background:#18202f;color:#4d5873}
+html[data-theme=dark] .slot.short{background:#2a2310;color:#e0b43a;border-color:#4a3c12}
+html[data-theme=dark] .slot.in{background:#1b2d52;border-color:#2f4f8a}
+html[data-theme=dark] .legend i[style*="#fff"]{background:var(--card)}
+html[data-theme=dark] .legend i[style*="#e3e7ef"]{background:#18202f}
+html[data-theme=dark] .field input,html[data-theme=dark] .field select,html[data-theme=dark] .field textarea,html[data-theme=dark] .tel{background:#0f1728}
+html[data-theme=dark] .field input:focus,html[data-theme=dark] .field select:focus,html[data-theme=dark] .field textarea:focus{background:#0f1728}
+html[data-theme=dark] .tel span{background:#18223a}
+html[data-theme=dark] .pay.on{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--blue),0 10px 22px rgba(0,0,0,.4)}
+html[data-theme=dark] .bank{background:#0f1a30;border-color:#2f4f8a}
+html[data-theme=dark] .bank .num{background:#18223a}
+html[data-theme=dark] .bank-name{color:#c3cde0}
+html[data-theme=dark] .info div,html[data-theme=dark] .rows,html[data-theme=dark] .me,html[data-theme=dark] .ios-steps>div{background:#18223a}
+html[data-theme=dark] .prices li{border-color:#2c3955}
+html[data-theme=dark] .prices li b{background:#0f1728;border-color:#2c3955;color:#8fb6ff}
+html[data-theme=dark] .rules{color:#aab6cd}
+html[data-theme=dark] .cta:disabled{background:#232d42;color:#5d6985}
+html[data-theme=dark] .done-ic{background:#3a2f0c;color:#ffd21f}
+html[data-theme=dark] .bk-a .ok,html[data-theme=dark] .known{background:#0f3324;color:#4ad395}
+html[data-theme=dark] .bk-a .no,html[data-theme=dark] .mb .x{background:#3a1715;color:#ff7b72}
+html[data-theme=dark] .bk-a .w,html[data-theme=dark] .mb .xw{background:#0f3324;color:#4ad395}
+html[data-theme=dark] .notif-cta{background:#2e270b;color:#ffe27a}
+html[data-theme=dark] .map-btn2{background:#17284a;color:#8fb6ff}
+html[data-theme=dark] .soc span{box-shadow:0 8px 18px rgba(0,0,0,.4)}
+html[data-theme=dark] .ov{background:rgba(0,0,0,.6)}
+html[data-theme=dark] .toast{background:#e7edf9;color:#0a1120}
+.brand b,.brand small{white-space:nowrap}
+@media (max-width:420px){.brand{gap:8px}.brand img{width:40px;height:40px}.brand b{font-size:15px}.brand small{font-size:10px;letter-spacing:.2px}
+  .topr{gap:6px}.ig,.theme-btn{width:38px;height:38px;border-radius:11px}.mine{height:38px;padding:0 10px;font-size:13px}}

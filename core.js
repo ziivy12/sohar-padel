@@ -66,3 +66,20 @@ function fits(k, start, dur, exceptId){
 }
 
 
+
+/* theme toggle: remembered per device */
+(function(){
+  function apply(t){
+    if(t==='dark')document.documentElement.dataset.theme='dark';else delete document.documentElement.dataset.theme;
+    document.querySelectorAll('.theme-btn').forEach(function(b){b.setAttribute('aria-label',t==='dark'?'الوضع العادي':'الوضع الليلي')});
+  }
+  function init(){
+    apply(document.documentElement.dataset.theme==='dark'?'dark':'light');
+    document.querySelectorAll('.theme-btn').forEach(function(b){b.addEventListener('click',function(){
+      var t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+      try{localStorage.setItem('spa_theme',t)}catch(e){}
+      apply(t);
+    })});
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
