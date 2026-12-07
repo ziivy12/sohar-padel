@@ -61,7 +61,7 @@ function renderList(){
     return `<div class="bk" style="--sc:${c};--sb:${bg}">
       <div class="bk-h"><div class="bk-time"><bdi>${fmt(b.start).s}</bdi> – <bdi>${fmt(b.start+b.dur).s}</bdi></div><span class="badge">${lbl}</span></div>
       <div class="bk-h" style="margin-top:6px"><div class="who"><b>${esc(b.name)}</b>${b.phone?`<small>+968 ${esc(b.phone)}</small>`:''}</div></div>
-      <div class="bk-m">${isBlock?'':`<span>المدة <b>${AR(b.dur)} د</b></span><span>المبلغ <b>${AR(b.price)} ر.ع</b></span><span>الدفع <b>${b.pay==='cash'?'كاش':'تحويل'}</b></span>`}<span>${esc(b.id)}</span>${b.src && b.src!=='site' ? `<span>عبر <b>${SRC[b.src]||''}</b></span>` : ''}${b.note?`<span>📝 ${esc(b.note)}</span>`:''}</div>
+      <div class="bk-m">${isBlock?'':`<span>المدة <b>${AR(b.dur)} د</b></span><span>المبلغ <b>${AR(b.price)} ر.ع</b></span><span>الدفع <b>${b.pay==='cash'?'كاش':'تحويل'}</b></span>`}${b.open ? `<span>🎾 <b>مباراة مفتوحة ${AR(b.taken)}/${AR(b.need)}</b>${(b.mp||[]).map(m => ' · ' + esc(m.name) + ' <bdi>' + esc(m.phone) + '</bdi>').join('')}</span>` : ''}<span>${esc(b.id)}</span>${b.src && b.src!=='site' ? `<span>عبر <b>${SRC[b.src]||''}</b></span>` : ''}${b.note?`<span>📝 ${esc(b.note)}</span>`:''}</div>
       <div class="bk-a">
         ${b.status==='pending'?`<button class="ok" data-a="confirm" data-id="${b.id}">تأكيد</button>`:''}
         ${b.status==='pending'||b.status==='confirmed'?`<button class="no" data-a="cancel" data-id="${b.id}">إلغاء</button>`:''}

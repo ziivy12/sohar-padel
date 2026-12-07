@@ -5,7 +5,7 @@ const ERR = { TAKEN:'هذا الوقت انحجز للتو، اختر وقت ث�
   DAY:'هذا اليوم غير متاح للحجز', CLOSED:'الملعب مغلق في هذا اليوم', HOURS:'الوقت خارج ساعات الدوام', PAST:'هذا الوقت فات، اختر وقت ثاني',
   LIMIT:'عندك ٥ حجوزات قادمة، ما تقدر تحجز أكثر', LATE:'ما تقدر تلغي قبل الموعد بأقل من ساعتين، تواصل معنا على الواتساب',
   NOTFOUND:'الحجز غير موجود', STATE:'ما ينفع هذا الإجراء على هذا الحجز', AUTH:'انتهت الجلسة، سجّل دخولك مرة ثانية',
-  PIN:'الرمز غير صحيح', LOCKED:'محاولات كثيرة، جرّب بعد ربع ساعة', PINFMT:'الرمز لازم يكون من ٦ إلى ٨ أرقام', DUR:'هذي المدة غير متاحة', PAY:'اختر طريقة الدفع', RATE:'محاولات كثيرة من نفس الشبكة، حاول بعد شوي أو تواصل معنا على الواتساب', DEV:'حدّث الصفحة وحاول مرة ثانية', PRICE:'المبلغ غير صحيح', SET:'في قيمة غير صحيحة في الإعدادات، راجعها', NOTMINE:'تقدر تلغي الحجز بس من الجوال اللي حجزت منه، أو تواصل معنا على الواتساب' };
+  PIN:'الرمز غير صحيح', LOCKED:'محاولات كثيرة، جرّب بعد ربع ساعة', PINFMT:'الرمز لازم يكون من ٦ إلى ٨ أرقام', DUR:'هذي المدة غير متاحة', PAY:'اختر طريقة الدفع', RATE:'محاولات كثيرة من نفس الشبكة، حاول بعد شوي أو تواصل معنا على الواتساب', DEV:'حدّث الصفحة وحاول مرة ثانية', PRICE:'المبلغ غير صحيح', SET:'في قيمة غير صحيحة في الإعدادات، راجعها', SEATS:'اختر عددكم', OPENLATE:'المباراة المفتوحة لازم تكون قبل موعدها بـ٣ ساعات على الأقل عشان يلحق الناس ينضمون', MFULL:'المباراة اكتملت أو ما عادت متاحة', MOWN:'هذي مباراتك أنت 😄', MIN:'أنت منضم لهذي المباراة من قبل', MLOCK:'المباراة اكتملت وتأكدت، للانسحاب تواصل معنا على الواتساب', RATETIME:'انتهى وقت التقييم', NOTMINE:'تقدر تلغي الحجز بس من الجوال اللي حجزت منه، أو تواصل معنا على الواتساب' };
 async function rpc(fn, args){
   let r;
   try { r = await fetch(API + fn, { method:'POST', cache:'no-store', headers:{ apikey:API_KEY, 'Content-Type':'application/json' }, body: JSON.stringify(args || {}) }); }
@@ -55,6 +55,9 @@ function fmt(min){ const m = min % 1440; let h = Math.floor(m/60), mm = m%60; co
 const hourTxt = h => { const x = h%12 || 12; return AR(x) + (h<5 ? ' الفجر' : h<12 ? ' الصبح' : h<15 ? ' الظهر' : h<18 ? ' العصر' : ' الليل'); };
 const dateTxt = k => { const d = parse(k); return DN[d.getDay()]+' '+AR(d.getDate())+' '+MN[d.getMonth()]; };
 function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(()=>e.classList.remove('show'), 2200); }
+const LV = { beg:['مبتدئ','#7a8aa8'], mid:['متوسط','#2f8f5b'], adv:['متقدم','#d07a12'], pro:['محترف','#c2362e'] };
+const lvChip = l => { const [t,c] = LV[l] || LV.mid; return `<span class="lv" style="--lc:${c}">${t}</span>`; };
+const stars = (avg, cnt) => cnt ? `<span class="rt">★ ${AR(avg)} <small>(${AR(cnt)})</small></span>` : '<span class="rt none">بدون تقييم</span>';
 const ST = { pending:['بانتظار التأكيد','#c88a00','#fff4d1'], confirmed:['مؤكد','#17a668','#e4f7ee'],
   cancelled:['ملغي','#e2453c','#fdeceb'], blocked:['مغلق','#5a6782','#e9edf4'] };
 

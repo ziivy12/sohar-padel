@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9QUML4pWyaoldB5xwEMKZFJs2tYWUxDjUz83V2Sydok='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ndivzngrcfqasrrnbqpc.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="app-version" content="20261207130511">
+<meta name="app-version" content="20261207132749">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>صحار بادل أرينا | احجز ملعبك</title>
 <meta name="theme-color" content="#1f4f9c">
@@ -43,6 +43,10 @@
   <button class="up hide" id="upBox"></button>
   <div class="notice" id="notice"></div>
   <div class="appstrip hide" id="appStrip" data-icon="icons/app-192.png"></div>
+  <section class="openbox hide" id="openBox">
+    <div class="ob-h"><b>🎾 مباريات تبحث عن لاعبين</b><small>انضم وكمّل العدد</small></div>
+    <div class="ob-list" id="openList"></div>
+  </section>
 
   <section class="card">
     <div class="step-h"><span class="n">١</span><h2>اختر اليوم</h2><span class="side" id="dayLbl"></span></div>
@@ -71,6 +75,14 @@
     <div class="field"><label for="name">الاسم</label><input id="name" placeholder="مثال: أحمد البلوشي" autocomplete="name"></div>
     <div class="field"><label for="phone">رقم الهاتف (واتساب)</label>
       <div class="tel"><span>+968</span><input id="phone" inputmode="numeric" maxlength="8" placeholder="9XXXXXXX" autocomplete="tel"></div></div>
+    </div>
+    <div class="opn" id="opnBox">
+      <label class="opn-sw"><input type="checkbox" id="opnOn"><span class="opn-t"><b>🎾 ناقصكم لاعبين؟</b><small>افتح المباراة ويقدر أي لاعب ينضم لكم</small></span><span class="tg"></span></label>
+      <div id="opnMore" class="hide">
+        <div class="field" style="margin:12px 0 6px"><label>كم عددكم الحين؟ (معك أنت)</label></div>
+        <div class="seats" id="seats"><button data-n="1" class="on">أنا بس</button><button data-n="2">٢</button><button data-n="3">٣</button></div>
+        <p class="opn-note" id="opnNote"></p>
+      </div>
     </div>
     <div class="field" style="margin:16px 0 8px"><label>طريقة الدفع</label></div>
     <div class="pays">
@@ -128,7 +140,19 @@
     <div class="field"><div class="tel"><span>+968</span><input id="minePhone" inputmode="numeric" maxlength="8" placeholder="9XXXXXXX"></div></div>
     <button class="btn2" id="mineGo">عرض حجوزاتي</button>
   </div>
+  <div id="profBox" class="hide"></div>
   <div id="mineList"></div>
+</div></div>
+<!-- join an open match -->
+<div class="ov" id="ovJoin"><div class="sheet">
+  <div class="sheet-h"><h3>انضم للمباراة</h3><button id="joinClose" aria-label="إغلاق">✕</button></div>
+  <div id="joinInfo"></div>
+  <div id="joinFields">
+    <div class="field"><label for="jName">الاسم</label><input id="jName" placeholder="اسمك" autocomplete="name"></div>
+    <div class="field"><label for="jPhone">رقم الهاتف (واتساب)</label><div class="tel"><span>+968</span><input id="jPhone" inputmode="numeric" maxlength="8" placeholder="9XXXXXXX" autocomplete="tel"></div></div>
+  </div>
+  <p class="opn-note">الدفع على صاحب الحجز، وتتفاهمون بينكم. إذا ما اكتمل العدد قبل الموعد بساعتين تنلغى المباراة ويوصلك إشعار.</p>
+  <button class="btn2" id="joinGo">انضم للمباراة</button>
 </div></div>
 <!-- iPhone install guide -->
 <div class="ov" id="ovIos"><div class="sheet">
