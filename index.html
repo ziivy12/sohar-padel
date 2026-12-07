@@ -29,7 +29,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff"/></svg>
       </a></div>
     </div>
-    <h1>أول ملعب بادل<br>في <span>صحار</span></h1>
+    <h1>أول ملعب بادل <svg class="ball" viewBox="0 0 64 64" aria-hidden="true"><defs><radialGradient id="bg" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#f4ff7a"/><stop offset=".6" stop-color="#d7f03a"/><stop offset="1" stop-color="#9fbf12"/></radialGradient></defs><circle cx="32" cy="32" r="30" fill="url(#bg)"/><path d="M8 18c12 6 16 22 8 38M56 46c-12-6-16-22-8-38" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity=".95"/></svg><br>في <span>صحار</span></h1>
     <p>اختر وقتك واحجز في أقل من دقيقة.</p>
     <div class="chips"><span class="chip" id="chipHours"></span><span class="chip" id="chipPrice"></span><span class="chip">صحار</span></div>
   </div>
@@ -70,10 +70,10 @@
     </div>
     <div class="field" style="margin:16px 0 8px"><label>طريقة الدفع</label></div>
     <div class="pays">
-      <button class="pay on" data-pay="cash"><b>كاش</b><small>في الملعب</small></button>
-      <button class="pay" data-pay="bank"><b>تحويل بنكي</b><small>عبر رقم الهاتف</small></button>
+      <button class="pay pay-bank on" data-pay="bank"><span class="pay-ck">✓</span><b>تحويل بنكي</b><small>عبر رقم الهاتف</small></button>
+      <button class="pay pay-cash" data-pay="cash"><span class="pay-ck">✓</span><b>كاش</b><small>في الملعب</small></button>
     </div>
-    <div class="bank hide" id="bank">حوّل المبلغ إلى هذا الرقم، وأرسل صورة الإيصال على الواتساب بعد الحجز:
+    <div class="bank" id="bank">حوّل المبلغ إلى هذا الرقم، وأرسل صورة الإيصال على الواتساب بعد الحجز:
       <div class="num"><span id="bankNum"></span><button id="copyBtn">نسخ</button></div>
       <div class="bank-name" id="bankNameBox">باسم: <b id="bankName"></b></div></div>
   </section>

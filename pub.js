@@ -1,5 +1,5 @@
 /* ================= PUBLIC PAGE ================= */
-const st = { day: key(today0()), month: today0(), dur: 60, start: null, pay: 'cash' };
+const st = { day: key(today0()), month: today0(), dur: 60, start: null, pay: 'bank' };
 const maxDay = () => addD(today0(), S().ahead - 1);
 
 function renderStatic(){
