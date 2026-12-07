@@ -15,7 +15,7 @@ async function rpc(fn, args){
   return j;
 }
 const DEF_SETTINGS = { prices:{60:8,90:12,120:14}, enabled:{60:true,90:true,120:true}, open:16, close:4, ahead:30, auto:false,
-  wa:'96892212414', map:'https://maps.app.goo.gl/Caq51vLKt5D3ktNo9', bank:'71194499', bankName:'حاتم المقبالي', note:'', closed:[] };
+  wa:'96892212414', map:'https://maps.app.goo.gl/Caq51vLKt5D3ktNo9', bank:'71194499', bankName:'Hatim Al Maqbali', note:'', closed:[] };
 const CACHE = 'spa_cache_v1';
 let db = { settings: DEF_SETTINGS, bookings: [] };
 try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c?.settings) db.settings = c.settings; } catch(e) {}
