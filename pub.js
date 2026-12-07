@@ -40,14 +40,14 @@ function renderDurs(){
 
 function renderSlots(){
   if (!loaded){ $('slotsBox').innerHTML = '<div class="empty">جاري تحميل الأوقات…</div>'; return; }
-  const occ = occupied(st.day), base = parse(st.day).getTime(), now = Date.now(), o = openMin(), c = closeMin();
+  const occ = occupied(st.day), now = nowMs(), o = openMin(), c = closeMin();
   const groups = [['العصر والمغرب',0,19*60],['الليل',19*60,24*60],['بعد منتصف الليل',24*60,48*60]];
   let h = '';
   groups.forEach(([title,a,b]) => {
     let g = '';
     for (let s=Math.max(a,o); s<Math.min(b,c); s+=30){
       const f = fmt(s); let cls = 'slot', ok = false;
-      if (base + s*60000 < now) cls += ' past';
+      if (slotMs(st.day, s) < now) cls += ' past';
       else if (occ.has(s)) cls += ' booked';
       else if (!fits(st.day, s, st.dur)) cls += ' short';
       else ok = true;
@@ -68,8 +68,8 @@ function update(){
 function refreshPub(){ renderStatic(); renderCal(); renderDurs(); renderSlots(); update(); renderMe(); }
 
 /* ---- customer profile & my bookings ---- */
-const tStart = b => parse(b.date).getTime() + b.start*60000;
-const tEnd = b => parse(b.date).getTime() + (b.start+b.dur)*60000;
+const tStart = b => slotMs(b.date, b.start);
+const tEnd = b => slotMs(b.date, b.start + b.dur);
 let myBk = [], loaded = false;
 const myList = () => me ? myBk.filter(b => b.phone===me.phone && b.status!=='blocked') : [];
 const MSG = { pending:'بانتظار تأكيد الإدارة، الحالة بتتغير هنا أول ما يتأكد.', confirmed:'حجزك مؤكد ✅ نشوفك في الملعب!', cancelled:'تم إلغاء هذا الحجز.' };
@@ -77,7 +77,7 @@ function renderMe(){
   const has = !!me;
   $('meBox').classList.toggle('hide', !has); $('meFields').classList.toggle('hide', has);
   if (has){ $('meAv').textContent = me.name.trim()[0] || '؟'; $('meName').textContent = me.name; $('mePhone').textContent = '+968 ' + me.phone; }
-  const now = Date.now(), upc = myList().filter(b => b.status!=='cancelled' && tEnd(b) > now).sort((a,b) => tStart(a)-tStart(b));
+  const now = nowMs(), upc = myList().filter(b => b.status!=='cancelled' && tEnd(b) > now).sort((a,b) => tStart(a)-tStart(b));
   $('mineCount').textContent = upc.length ? AR(upc.length) : '';
   const n = upc[0];
   $('upBox').classList.toggle('hide', !n);
@@ -97,7 +97,7 @@ function renderMe(){
 function renderMine(){
   $('mineLogin').classList.toggle('hide', !!me);
   if (!me){ $('mineList').innerHTML = ''; return; }
-  const now = Date.now(), all = myList();
+  const now = nowMs(), all = myList();
   const up = all.filter(b => tEnd(b) > now && b.status!=='cancelled').sort((a,b) => tStart(a)-tStart(b));
   const old = all.filter(b => !up.includes(b)).sort((a,b) => tStart(b)-tStart(a)).slice(0,10);
   const card = (b, isOld) => { const [lbl,c,bg] = ST[b.status];
@@ -120,7 +120,7 @@ $('ovMine').onclick = e => { if (e.target.id==='ovMine') $('ovMine').classList.r
 $('mineGo').onclick = async () => { const p = $('minePhone').value.trim();
   if (!/^[79]\d{7}$/.test(p)){ toast('رقم الهاتف غير صحيح'); return; }
   let list; try { list = await rpc('padel_my', { p_phone: p, p_dev: DEV }); } catch(e){ toast(e.msg); return; }
-  if (!list.length){ toast('ما لقينا حجوزات بهذا الرقم'); return; }
+  if (!list.length){ toast('ما لقينا حجوزات بهذا الرقم على هذا الجوال، للاستفسار راسلنا على الواتساب'); return; }
   list.forEach(b => seen[b.id] = b.status);
   myBk = list; me = { name:list[0].name, phone:p }; saveMe(); renderMe(); renderMine(); PWA.pushSubscribe(); };
 $('mineList').onclick = async e => { const b = e.target.closest('[data-cx]'); if (!b) return;
@@ -137,7 +137,7 @@ $('cal').onclick = e => { const b = e.target.closest('[data-k]'); if (!b || b.di
 $('mPrev').onclick = () => { st.month = new Date(st.month.getFullYear(), st.month.getMonth()-1, 1); renderCal(); };
 $('mNext').onclick = () => { st.month = new Date(st.month.getFullYear(), st.month.getMonth()+1, 1); renderCal(); };
 $('durs').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; st.dur = +b.dataset.d; st.start = null; renderDurs(); renderSlots(); update(); };
-$('slotsBox').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; st.start = +b.dataset.s; renderSlots(); update(); };
+$('slotsBox').onclick = e => { if (e.target.closest('.retry')){ sync(); return; } const b = e.target.closest('[data-s]'); if (!b) return; st.start = +b.dataset.s; renderSlots(); update(); };
 document.querySelectorAll('.pay').forEach(p => p.onclick = () => {
   document.querySelectorAll('.pay').forEach(x => x.classList.remove('on'));
   p.classList.add('on'); st.pay = p.dataset.pay; $('bank').classList.toggle('hide', st.pay!=='bank');
@@ -163,7 +163,7 @@ $('cta').onclick = async () => {
   const name = me ? me.name : $('name').value.trim(), phone = me ? me.phone : $('phone').value.trim();
   if (!name){ toast('اكتب اسمك'); $('name').focus(); return; }
   if (!/^[79]\d{7}$/.test(phone)){ toast('رقم الهاتف غير صحيح'); $('phone').focus(); return; }
-  if (!fits(st.day, st.start, st.dur)){ toast('هذا الوقت انحجز للتو، اختر وقت ثاني'); st.start = null; renderSlots(); update(); return; }
+  if (st.start===null || slotMs(st.day, st.start) < nowMs() || !fits(st.day, st.start, st.dur)){ toast('هذا الوقت انحجز للتو، اختر وقت ثاني'); st.start = null; renderSlots(); update(); return; }
   const btn = $('cta'); btn.disabled = true; btn.textContent = 'جاري الحجز…';
   let r;
   try { r = await rpc('padel_book', { p_name:name, p_phone:phone, p_date:st.day, p_start:st.start, p_dur:st.dur, p_pay:st.pay, p_dev: DEV }); }
@@ -196,7 +196,7 @@ mountAppStrip($('appStrip'), {
   installT: 'ثبّت تطبيق صحار بادل', installS: 'احجز بضغطة من شاشة جوالك، ويوصلك إشعار لما يتأكد حجزك',
   notifT: 'فعّل الإشعارات', notifS: 'يوصلك إشعار لما يتأكد حجزك أو يتغيّر' });
 
-PWA.saveSub = s => rpc('padel_push_sub', { p_endpoint:s.endpoint, p_p256dh:s.p256dh, p_auth:s.auth, p_phone: me?.phone || '' });
+PWA.saveSub = s => rpc('padel_push_sub', { p_endpoint:s.endpoint, p_p256dh:s.p256dh, p_auth:s.auth, p_phone: me?.phone || '', p_dev: DEV });
 
 async function loadMine(){ if (!me){ myBk = []; return; } try { myBk = await rpc('padel_my', { p_phone: me.phone, p_dev: DEV }); } catch(e) {} }
 let syncing = false;
@@ -205,13 +205,14 @@ async function sync(){
   try {
     const j = await rpc('padel_public_state');
     const changed = JSON.stringify(j.settings) !== JSON.stringify(db.settings);
-    db.settings = j.settings; db.bookings = j.busy; cacheSettings();
+    db.settings = j.settings; db.bookings = j.busy; cacheSettings(); setClock(j);
+    if (st.day < opDayKey()){ st.day = opDayKey(); st.month = today0(); st.start = null; renderCal(); }
     await loadMine();
     const first = !loaded; loaded = true;
     if (changed || first){ renderStatic(); renderCal(); renderDurs(); }
     if (st.start!==null && !fits(st.day, st.start, st.dur)){ st.start = null; update(); }
     renderSlots(); renderMe();
-  } catch(e){ if (!loaded) $('slotsBox').innerHTML = `<div class="empty">${e.msg || 'تعذر تحميل الأوقات'} <button class="btn2" onclick="sync()" style="margin-top:10px">إعادة المحاولة</button></div>`; }
+  } catch(e){ if (!loaded) $('slotsBox').innerHTML = `<div class="empty">${e.msg || 'تعذر تحميل الأوقات'} <button class="btn2 retry" style="margin-top:10px">إعادة المحاولة</button></div>`; }
   syncing = false;
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });

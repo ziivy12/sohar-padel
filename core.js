@@ -5,7 +5,7 @@ const ERR = { TAKEN:'هذا الوقت انحجز للتو، اختر وقت ث�
   DAY:'هذا اليوم غير متاح للحجز', CLOSED:'الملعب مغلق في هذا اليوم', HOURS:'الوقت خارج ساعات الدوام', PAST:'هذا الوقت فات، اختر وقت ثاني',
   LIMIT:'عندك ٥ حجوزات قادمة، ما تقدر تحجز أكثر', LATE:'ما تقدر تلغي قبل الموعد بأقل من ساعتين، تواصل معنا على الواتساب',
   NOTFOUND:'الحجز غير موجود', STATE:'ما ينفع هذا الإجراء على هذا الحجز', AUTH:'انتهت الجلسة، سجّل دخولك مرة ثانية',
-  PIN:'الرمز غير صحيح', LOCKED:'محاولات كثيرة، جرّب بعد ربع ساعة', PINFMT:'الرمز لازم يكون من ٤ إلى ٨ أرقام', DUR:'هذي المدة غير متاحة', PAY:'اختر طريقة الدفع', NOTMINE:'تقدر تلغي الحجز بس من الجوال اللي حجزت منه، أو تواصل معنا على الواتساب' };
+  PIN:'الرمز غير صحيح', LOCKED:'محاولات كثيرة، جرّب بعد ربع ساعة', PINFMT:'الرمز لازم يكون من ٦ إلى ٨ أرقام', DUR:'هذي المدة غير متاحة', PAY:'اختر طريقة الدفع', RATE:'محاولات كثيرة من نفس الشبكة، حاول بعد شوي أو تواصل معنا على الواتساب', DEV:'حدّث الصفحة وحاول مرة ثانية', PRICE:'المبلغ غير صحيح', SET:'في قيمة غير صحيحة في الإعدادات، راجعها', NOTMINE:'تقدر تلغي الحجز بس من الجوال اللي حجزت منه، أو تواصل معنا على الواتساب' };
 async function rpc(fn, args){
   let r;
   try { r = await fetch(API + fn, { method:'POST', cache:'no-store', headers:{ apikey:API_KEY, 'Content-Type':'application/json' }, body: JSON.stringify(args || {}) }); }
@@ -38,7 +38,13 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const key = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const parse = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
-const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+/* time: always Oman (UTC+4, no DST), corrected by the server clock; the day runs until closing time (after midnight = same night) */
+const OM = 4*3600000; let SKEW = 0;
+function setClock(j){ if (j && j.now) SKEW = +j.now - Date.now(); }
+const nowMs = () => Date.now() + SKEW;
+function opDayKey(){ const s = S(); const back = s.close <= s.open ? s.close*3600000 : 0; return new Date(nowMs() + OM - back).toISOString().slice(0,10); }
+const slotMs = (k, min) => { const [y,m,d] = k.split('-').map(Number); return Date.UTC(y, m-1, d) + min*60000 - OM; };
+const today0 = () => parse(opDayKey());
 const addD = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
 const openMin = () => S().open*60;
 const closeMin = () => (S().close <= S().open ? S().close+24 : S().close)*60;

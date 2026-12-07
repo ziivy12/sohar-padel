@@ -2,7 +2,9 @@
 <html lang="ar" dir="rtl" data-app="admin" data-scope="./">
 <head>
 <meta charset="UTF-8">
-<meta name="app-version" content="20261207060930">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9QUML4pWyaoldB5xwEMKZFJs2tYWUxDjUz83V2Sydok='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ndivzngrcfqasrrnbqpc.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="app-version" content="20261207122922">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>لوحة الإدارة | صحار بادل أرينا</title>
 <meta name="theme-color" content="#0f2752">
@@ -16,7 +18,7 @@
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
-<script>try{if(localStorage.getItem("spa_theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}</script>
+<script>try{if(localStorage.getItem("spa_theme")==="dark")document.documentElement.dataset.theme="dark"}catch(e){}if(window.top!==window.self){try{window.top.location=window.self.location.href}catch(e){document.documentElement.style.display="none"}}</script>
 <link rel="stylesheet" href="../app.css">
 </head>
 <body class="admin-body">
@@ -28,7 +30,7 @@
     <div class="login">
       <img src="../assets/logo-ig.jpg" alt="">
       <h2>دخول الإدارة</h2><p>اكتب الرمز السري</p>
-      <div class="field"><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••"></div>
+      <div class="field"><input id="pin" type="password" inputmode="numeric" maxlength="8" placeholder="••••"></div>
       <button class="cta" style="width:100%" id="loginBtn">دخول</button>
     </div>
   </div>
@@ -79,8 +81,8 @@
         </div>
         <div class="field"><label>اسم صاحب الحساب</label><input id="sBankName"></div>
         <div class="field"><label>إعلان يظهر أعلى الموقع (اتركه فاضي لإخفائه)</label><input id="sNote" placeholder="مثال: الملعب مغلق يوم الجمعة للصيانة"></div></div>
-      <div class="set"><h3>الأمان</h3><div class="field"><label>رمز الدخول الجديد</label><input id="sPin" type="password" inputmode="numeric" maxlength="6" placeholder="اتركه فاضي إذا ما تبي تغيّره"></div></div>
-      <div class="actions"><button class="btn yel" id="saveSet">حفظ الإعدادات</button></div>
+      <div class="set"><h3>الأمان</h3><div class="field"><label>رمز الدخول الجديد</label><input id="sPin" type="password" inputmode="numeric" maxlength="8" placeholder="من ٦ إلى ٨ أرقام · اتركه فاضي إذا ما تبي تغيّره"></div></div>
+      <div class="actions"><button class="btn yel" id="saveSet">حفظ الإعدادات</button><button class="btn" id="outAll">خروج من كل الأجهزة الثانية</button></div>
     </div>
   </div>
 </div>
@@ -127,7 +129,7 @@
 </div></div>
 <!-- iPhone install guide -->
 <div class="ov" id="ovIos"><div class="sheet">
-  <div class="sheet-h"><h3>ثبّت «إدارة البادل» على جوالك</h3><button onclick="document.getElementById('ovIos').classList.remove('show')" aria-label="إغلاق">✕</button></div>
+  <div class="sheet-h"><h3>ثبّت «إدارة البادل» على جوالك</h3><button class="ios-x" aria-label="إغلاق">✕</button></div>
   <div class="ios-steps">
     <div><span>١</span>اضغط زر المشاركة <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2457a6" stroke-width="2"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg> أسفل الشاشة في سفاري</div>
     <div><span>٢</span>اختر «إضافة إلى الشاشة الرئيسية»</div>

@@ -21,7 +21,7 @@ async function load(){
   const c = parse(ad.day);
   ad.from = key(addD(c, -45)); ad.to = key(addD(c, 120));
   const j = await arpc('padel_admin_data', { p_from: ad.from, p_to: ad.to });
-  db.settings = j.settings; db.bookings = j.bookings.map(b => ({ ...b, price: +b.price })); cacheSettings(); ad.loaded = true;
+  db.settings = j.settings; db.bookings = j.bookings.map(b => ({ ...b, price: +b.price })); cacheSettings(); setClock(j); ad.loaded = true;
 }
 const inRange = d => ad.from && d >= ad.from && d <= ad.to;
 async function ensureDay(d){ if (!inRange(d)){ try { const keep = ad.day; ad.day = d; await load(); ad.day = keep; } catch(e){ toast(e.msg); } } }
@@ -98,15 +98,15 @@ function renderTimeline(){
 
 /* edit / add  (book for a player) */
 const SRC = { wa:'واتساب', call:'اتصال', walk:'حضوري', site:'الموقع' };
-const confMsg = b => `تم تأكيد حجزك في صحار بادل أرينا ✅\n${dateTxt(b.date)}\n${fmt(b.start).s} – ${fmt(b.start+b.dur).s}\nرقم الحجز: ${b.id}\nالمبلغ: ${b.price} ر.ع\n\nتقدر تتابع حجزك من الموقع: «حجوزاتي»`;
+const confMsg = b => `تم تأكيد حجزك في صحار بادل أرينا ✅\n${dateTxt(b.date)}\n${fmt(b.start).s} – ${fmt(b.start+b.dur).s}\nرقم الحجز: ${b.id}\nالمبلغ: ${b.price} ر.ع\n\nللحجز: soharpadel.com`;
 const priceFor = d => S().prices[d] != null ? +S().prices[d] : +S().prices[60] * d / 60;
 const ed = { start: null, src: 'wa', priceTouched: false };
 
 function renderESlots(){
-  const date = $('eDate').value, dur = +$('eDur').value, now = Date.now();
+  const date = $('eDate').value, dur = +$('eDur').value, now = nowMs();
   let h = '';
   if (date) for (let s=openMin(); s<closeMin(); s+=30){
-    const f = fmt(s), past = !ad.editId && parse(date).getTime() + s*60000 < now;
+    const f = fmt(s), past = !ad.editId && slotMs(date, s) < now;
     const ok = !past && fits(date, s, dur, ad.editId);
     let cls = 'slot' + (past ? ' past' : !ok ? ' booked' : '');
     if (ed.start!==null){ if (s===ed.start) cls += ' on'; else if (s>ed.start && s<ed.start+dur) cls += ' in'; }
@@ -176,13 +176,17 @@ $('eSave').onclick = async () => {
   ad.day = date; await refresh();
   if (!ad.editId && !ad.block){
     $('eForm').classList.add('hide'); $('eDone').classList.remove('hide');
-    $('eDoneCode').textContent = 'رقم الحجز: ' + bk.id + ' · يظهر للاعب في «حجوزاتي» برقمه';
+    $('eDoneCode').textContent = 'رقم الحجز: ' + bk.id + ' · أرسل له التأكيد على الواتساب';
     $('eDoneRows').innerHTML = [['اللاعب',bk.name],['اليوم',dateTxt(bk.date)],['الوقت',fmt(bk.start).s+' – '+fmt(bk.start+bk.dur).s],
       ['المبلغ',AR(bk.price)+' ر.ع'],['الحالة',ST[bk.status][0]]].map(([a,v]) => `<div><span>${a}</span><b>${esc(v)}</b></div>`).join('');
     $('eDoneWa').classList.toggle('hide', !bk.phone);
     if (bk.phone) $('eDoneWa').href = `https://wa.me/968${bk.phone}?text=${encodeURIComponent(confMsg(bk))}`;
   } else { closeEdit(); toast('تم الحفظ'); }
 };
+
+$('outAll').onclick = async () => { const b = $('outAll'); if (b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = 'متأكد؟ اضغط مرة ثانية'; return; }
+  b.disabled = true; try { await arpc('padel_admin_logout_all', {}); toast('تم تسجيل الخروج من كل الأجهزة الثانية'); } catch(e){ toast(e.msg); }
+  b.disabled = false; b.dataset.sure = ''; b.textContent = 'خروج من كل الأجهزة الثانية'; };
 
 /* settings */
 function fillSettings(){

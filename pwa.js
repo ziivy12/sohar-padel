@@ -98,3 +98,4 @@ function mountAppStrip(el, texts){
   };
   PWA.onChange(draw); draw();
 }
+document.addEventListener('click', e => { if (e.target.closest('.ios-x')) document.getElementById('ovIos').classList.remove('show'); });
