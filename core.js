@@ -1,0 +1,64 @@
+/* ================= DATA LAYER (online: Supabase RPC) ================= */
+const API = 'https://ndivzngrcfqasrrnbqpc.supabase.co/rest/v1/rpc/';
+const API_KEY = 'sb_publishable_MTvYpnPzklb7ZXlTWj15VA_6vOChQQ0';
+const ERR = { TAKEN:'هذا الوقت انحجز للتو، اختر وقت ثاني', PHONE:'رقم الهاتف غير صحيح', NAME:'اكتب الاسم (حرفين على الأقل)',
+  DAY:'هذا اليوم غير متاح للحجز', CLOSED:'الملعب مغلق في هذا اليوم', HOURS:'الوقت خارج ساعات الدوام', PAST:'هذا الوقت فات، اختر وقت ثاني',
+  LIMIT:'عندك ٥ حجوزات قادمة، ما تقدر تحجز أكثر', LATE:'ما تقدر تلغي قبل الموعد بأقل من ساعتين، تواصل معنا على الواتساب',
+  NOTFOUND:'الحجز غير موجود', STATE:'ما ينفع هذا الإجراء على هذا الحجز', AUTH:'انتهت الجلسة، سجّل دخولك مرة ثانية',
+  PIN:'الرمز غير صحيح', LOCKED:'محاولات كثيرة، جرّب بعد ربع ساعة', PINFMT:'الرمز لازم يكون من ٤ إلى ٨ أرقام', DUR:'هذي المدة غير متاحة', PAY:'اختر طريقة الدفع' };
+async function rpc(fn, args){
+  let r;
+  try { r = await fetch(API + fn, { method:'POST', cache:'no-store', headers:{ apikey:API_KEY, 'Content-Type':'application/json' }, body: JSON.stringify(args || {}) }); }
+  catch(e){ const x = new Error('NET'); x.code = 'NET'; x.msg = 'ما في اتصال بالإنترنت، تأكد من النت وحاول مرة ثانية'; throw x; }
+  const j = await r.json().catch(() => null);
+  if (!r.ok){ const c = j?.message || 'ERR'; const x = new Error(c); x.code = c; x.msg = ERR[c] || 'صار خطأ، حاول مرة ثانية'; throw x; }
+  return j;
+}
+const DEF_SETTINGS = { prices:{60:8,90:12,120:14}, enabled:{60:true,90:true,120:true}, open:16, close:4, ahead:30, auto:false,
+  wa:'96892212414', bank:'71194499', bankName:'حاتم المقبالي', note:'', closed:[] };
+const CACHE = 'spa_cache_v1';
+let db = { settings: DEF_SETTINGS, bookings: [] };
+try { const c = JSON.parse(localStorage.getItem(CACHE)); if (c?.settings) db.settings = c.settings; } catch(e) {}
+function cacheSettings(){ try { localStorage.setItem(CACHE, JSON.stringify({ settings: db.settings })); } catch(e) {} }
+let me = null, seen = {};
+try { me = JSON.parse(localStorage.getItem('spa_me')); seen = JSON.parse(localStorage.getItem('spa_seen')) || {}; } catch(e) {}
+function saveMe(){ try { me ? localStorage.setItem('spa_me', JSON.stringify(me)) : localStorage.removeItem('spa_me'); localStorage.setItem('spa_seen', JSON.stringify(seen)); } catch(e) {} }
+const S = () => db.settings;
+
+
+/* ================= HELPERS ================= */
+const AR = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const DN = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+const MN = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const key = d => d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse = k => { const [y,m,d] = k.split('-').map(Number); return new Date(y, m-1, d); };
+const today0 = () => { const d = new Date(); d.setHours(0,0,0,0); return d; };
+const addD = (d,n) => { const x = new Date(d); x.setDate(x.getDate()+n); return x; };
+const openMin = () => S().open*60;
+const closeMin = () => (S().close <= S().open ? S().close+24 : S().close)*60;
+const durs = () => [60,90,120].filter(d => S().enabled?.[d]);
+const priceOf = d => +S().prices[d] || 0;
+function fmt(min){ const m = min % 1440; let h = Math.floor(m/60), mm = m%60; const pm = h >= 12; h = h%12 || 12;
+  return { t: h+':'+String(mm).padStart(2,'0'), p: pm ? 'مساءً' : 'صباحًا', s: h+':'+String(mm).padStart(2,'0')+(pm?' م':' ص') }; }
+const hourTxt = h => { const x = h%12 || 12; return AR(x) + (h<5 ? ' الفجر' : h<12 ? ' الصبح' : h<15 ? ' الظهر' : h<18 ? ' العصر' : ' الليل'); };
+const dateTxt = k => { const d = parse(k); return DN[d.getDay()]+' '+AR(d.getDate())+' '+MN[d.getMonth()]; };
+function toast(t){ const e = $('toast'); e.textContent = t; e.classList.add('show'); clearTimeout(e._t); e._t = setTimeout(()=>e.classList.remove('show'), 2200); }
+const ST = { pending:['بانتظار التأكيد','#c88a00','#fff4d1'], confirmed:['مؤكد','#17a668','#e4f7ee'],
+  cancelled:['ملغي','#e2453c','#fdeceb'], blocked:['مغلق','#5a6782','#e9edf4'] };
+
+function occupied(k, exceptId){
+  const set = new Set();
+  db.bookings.forEach(b => { if (b.date!==k || b.status==='cancelled' || (exceptId && b.id===exceptId)) return;
+    for (let t=b.start; t<b.start+b.dur; t+=30) set.add(t); });
+  return set;
+}
+function fits(k, start, dur, exceptId){
+  if (start < openMin() || start+dur > closeMin()) return false;
+  const occ = occupied(k, exceptId);
+  for (let t=start; t<start+dur; t+=30) if (occ.has(t)) return false;
+  return true;
+}
+
+

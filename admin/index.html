@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-app="admin" data-scope="./">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>لوحة الإدارة | صحار بادل أرينا</title>
+<meta name="theme-color" content="#0f2752">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../icons/admin-192.png">
+<link rel="apple-touch-icon" href="../icons/admin-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="إدارة البادل">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../app.css">
+</head>
+<body class="admin-body">
+
+<!-- ============ ADMIN ============ -->
+<div id="adm">
+  <div class="adm-top"><div class="wrap"><img src="../assets/logo-ig.jpg" alt=""><b>لوحة الإدارة</b><button id="logout">خروج</button><a href="../" target="_blank">الموقع ↗</a></div></div>
+  <div id="loginBox" class="wrap">
+    <div class="login">
+      <img src="../assets/logo-ig.jpg" alt="">
+      <h2>دخول الإدارة</h2><p>اكتب الرمز السري</p>
+      <div class="field"><input id="pin" type="password" inputmode="numeric" maxlength="6" placeholder="••••"></div>
+      <button class="cta" style="width:100%" id="loginBtn">دخول</button>
+    </div>
+  </div>
+  <div id="panel" class="wrap aw hide" style="padding-bottom:60px">
+    <div class="appstrip hide" id="appStrip" data-icon="../icons/admin-192.png"></div>
+    <div class="tabs"><button data-t="list" class="on">الحجوزات</button><button data-t="day">جدول اليوم</button><button data-t="set">الإعدادات</button></div>
+
+    <div id="t-list">
+      <div class="daynav"><button id="dPrev">›</button><input type="date" id="dPick"><button id="dNext">‹</button><button class="tday" id="dToday">اليوم</button></div>
+      <div class="stats">
+        <div class="stat"><small>حجوزات اليوم</small><b id="stN">٠</b></div>
+        <div class="stat warn"><small>بانتظار التأكيد</small><b id="stP">٠</b></div>
+        <div class="stat"><small>الدخل المؤكد</small><b id="stR">٠</b></div>
+      </div>
+      <div class="filters" id="filters">
+        <button data-f="all" class="on">الكل</button><button data-f="pending">بانتظار التأكيد</button>
+        <button data-f="confirmed">مؤكد</button><button data-f="cancelled">ملغي</button><button data-f="blocked">مغلق</button>
+      </div>
+      <div class="actions"><button class="btn pri" id="addBk">+ حجز للاعب</button><button class="btn" id="addBlock">إغلاق وقت</button></div>
+      <div class="bk-list" id="bkList"></div>
+    </div>
+
+    <div id="t-day" class="hide">
+      <div class="daynav"><button id="d2Prev">›</button><input type="date" id="d2Pick"><button id="d2Next">‹</button></div>
+      <div class="timeline" id="timeline"></div>
+    </div>
+
+    <div id="t-set" class="hide">
+      <div class="set"><h3>الأسعار (ر.ع)</h3>
+        <div class="g3">
+          <div class="field"><label>٦٠ دقيقة</label><input type="number" step="0.5" id="p60"><label class="sw"><input type="checkbox" id="e60"> مفعّلة</label></div>
+          <div class="field"><label>٩٠ دقيقة</label><input type="number" step="0.5" id="p90"><label class="sw"><input type="checkbox" id="e90"> مفعّلة</label></div>
+          <div class="field"><label>١٢٠ دقيقة</label><input type="number" step="0.5" id="p120"><label class="sw"><input type="checkbox" id="e120"> مفعّلة</label></div>
+        </div></div>
+      <div class="set"><h3>الدوام والحجز</h3>
+        <div class="g2">
+          <div class="field"><label>يفتح الساعة</label><select id="sOpen"></select></div>
+          <div class="field"><label>يقفل الساعة</label><select id="sClose"></select></div>
+          <div class="field"><label>الحجز مسموح قبل (يوم)</label><input type="number" id="sAhead" min="1" max="90"></div>
+          <div class="field"><label>تأكيد الحجوزات</label><select id="sAuto"><option value="0">يدوي من الإدارة</option><option value="1">تلقائي</option></select></div>
+        </div>
+        <div class="field"><label>أيام مغلقة (مثال: 2026-12-18، مفصولة بفاصلة)</label><input id="sClosed" placeholder="2026-12-18, 2026-12-31"></div></div>
+      <div class="set"><h3>التواصل والدفع</h3>
+        <div class="g2">
+          <div class="field"><label>واتساب استقبال الحجوزات</label><input id="sWa" inputmode="numeric" dir="ltr"></div>
+          <div class="field"><label>رقم التحويل البنكي</label><input id="sBank" inputmode="numeric" dir="ltr"></div>
+        </div>
+        <div class="field"><label>اسم صاحب الحساب</label><input id="sBankName"></div>
+        <div class="field"><label>إعلان يظهر أعلى الموقع (اتركه فاضي لإخفائه)</label><input id="sNote" placeholder="مثال: الملعب مغلق يوم الجمعة للصيانة"></div></div>
+      <div class="set"><h3>الأمان</h3><div class="field"><label>رمز الدخول الجديد</label><input id="sPin" type="password" inputmode="numeric" maxlength="6" placeholder="اتركه فاضي إذا ما تبي تغيّره"></div></div>
+      <div class="actions"><button class="btn yel" id="saveSet">حفظ الإعدادات</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- admin edit -->
+<div class="ov" id="ovEdit"><div class="sheet">
+  <div class="sheet-h"><h3 id="edT">حجز للاعب</h3><button id="eX" aria-label="إغلاق">✕</button></div>
+  <div id="eForm">
+    <div id="eCust">
+      <div class="sec">بيانات اللاعب</div>
+      <div class="g2" style="margin-top:8px">
+        <div class="field"><label>رقم الهاتف</label><div class="tel"><span>+968</span><input id="ePhone" inputmode="numeric" maxlength="8" placeholder="9XXXXXXX"></div></div>
+        <div class="field"><label>الاسم</label><input id="eName" placeholder="اسم اللاعب"></div>
+      </div>
+      <div class="known hide" id="eKnown"></div>
+      <div class="field"><label>الحجز جاء عن طريق</label>
+        <div class="srcs" id="eSrcs"><button data-src="wa" class="on">واتساب</button><button data-src="call">اتصال</button><button data-src="walk">حضوري</button><button data-src="site">الموقع</button></div></div>
+    </div>
+    <div class="sec">اليوم والمدة</div>
+    <div class="g2" style="margin-top:8px">
+      <div class="field"><label>اليوم</label><input type="date" id="eDate"></div>
+      <div class="field"><label>المدة</label><select id="eDur"></select></div>
+    </div>
+    <div class="sec" style="margin-bottom:8px">وقت البداية <span id="eSel" style="color:var(--blue)"></span></div>
+    <div class="slots" id="eSlots"></div>
+    <div id="eCust2" style="margin-top:14px">
+      <div class="g2">
+        <div class="field"><label>الدفع</label><select id="ePay"><option value="cash">كاش</option><option value="bank">تحويل بنكي</option></select></div>
+        <div class="field"><label>المبلغ (ر.ع)</label><input type="number" step="0.5" id="ePrice"></div>
+      </div>
+      <div class="field"><label>الحالة</label><select id="eStatus"><option value="confirmed">مؤكد</option><option value="pending">بانتظار التأكيد</option><option value="cancelled">ملغي</option></select></div>
+    </div>
+    <div class="field"><label id="eNoteL">ملاحظة</label><input id="eNote" placeholder="اختياري"></div>
+    <div class="actions"><button class="btn pri" id="eSave" style="flex:1">حفظ الحجز</button><button class="btn" id="eCancel">إلغاء</button></div>
+  </div>
+  <div id="eDone" class="hide">
+    <div class="done-ic" style="background:#e4f7ee;color:var(--ok)">✓</div>
+    <h3>تم حجز الموعد للاعب</h3>
+    <div class="code" id="eDoneCode"></div>
+    <div class="rows" id="eDoneRows"></div>
+    <a class="wa" id="eDoneWa" target="_blank">أرسل التأكيد للاعب على واتساب</a>
+    <button class="ghost" id="eDoneClose">تم</button>
+  </div>
+</div></div>
+<!-- iPhone install guide -->
+<div class="ov" id="ovIos"><div class="sheet">
+  <div class="sheet-h"><h3>ثبّت «إدارة البادل» على جوالك</h3><button onclick="document.getElementById('ovIos').classList.remove('show')" aria-label="إغلاق">✕</button></div>
+  <div class="ios-steps">
+    <div><span>١</span>اضغط زر المشاركة <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2457a6" stroke-width="2"><path d="M12 15V3m0 0L8 7m4-4 4 4"/><path d="M6 11H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1"/></svg> أسفل الشاشة في سفاري</div>
+    <div><span>٢</span>اختر «إضافة إلى الشاشة الرئيسية»</div>
+    <div><span>٣</span>اضغط «إضافة»، وافتح التطبيق من أيقونته <img src="../icons/admin-192.png" alt=""></div>
+    <div><span>٤</span>من داخل التطبيق اضغط «تفعيل» عشان توصلك الإشعارات</div>
+  </div>
+  <p class="ios-note">في الآيفون الإشعارات تشتغل بس بعد ما تثبّت التطبيق على الشاشة الرئيسية.</p>
+</div></div>
+<div class="toast" id="toast"></div>
+<script src="../core.js"></script>
+<script src="../pwa.js"></script>
+<script src="../adm.js"></script>
+</body>
+</html>
