@@ -12,6 +12,19 @@ const PWA = (() => {
   const changed = () => listeners.forEach(f => f());
   if ('serviceWorker' in navigator && location.protocol !== 'file:')
     navigator.serviceWorker.register(base + 'sw.js', { scope }).then(r => { reg = r; changed(); }).catch(() => {});
+  /* auto-update: when a new version is published, reload the open app (home-screen apps stay open in the background) */
+  const VER_URL = base + 'version.txt';
+  let myVer = document.querySelector('meta[name=app-version]')?.content || null, reloading = false;
+  async function checkVersion(){
+    try {
+      const v = (await (await fetch(VER_URL + '?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
+      if (!myVer){ myVer = v; return; }
+      if (v && v !== myVer && !reloading){ reloading = true; if (reg) await reg.update().catch(()=>{}); location.reload(); }
+    } catch(e) {}
+  }
+  if (location.protocol !== 'file:'){ checkVersion(); setInterval(() => { if (!document.hidden) checkVersion(); }, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+    window.addEventListener('pageshow', e => { if (e.persisted) checkVersion(); }); }
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; changed(); });
   window.addEventListener('appinstalled', () => { deferred = null; changed(); });
 

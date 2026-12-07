@@ -1,5 +1,5 @@
 /* صحار بادل أرينا — service worker: offline shell + notifications */
-const CACHE = 'spa-v7';
+const CACHE = 'spa-20261207020938';
 const SHELL = ['./', './index.html', './app.css', './core.js', './pwa.js', './pub.js', './adm.js',
   './admin/', './admin/index.html', './assets/logo-ig.jpg', './icons/app-192.png', './icons/admin-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(()=>{})); self.skipWaiting(); });
@@ -7,7 +7,7 @@ self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Pr
 // network first, cache as fallback (bookings must always be fresh)
 self.addEventListener('fetch', e => {
   const r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; })
+  e.respondWith(fetch(r, { cache: 'no-cache' }).then(res => { const cp = res.clone(); caches.open(CACHE).then(c => c.put(r, cp)); return res; })
     .catch(() => caches.match(r, { ignoreSearch: true })));
 });
 // server push (final version): payload {title, body, url, tag, app:'admin'|'pub'}
