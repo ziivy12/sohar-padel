@@ -376,3 +376,20 @@ html[data-theme=dark] .kpi b{color:#fff}
 .st-range select{text-align:right;padding:0 12px;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:16px 19px,21px 19px;background-size:5px 5px;background-repeat:no-repeat}
 .st-range input::-webkit-date-and-time-value{text-align:center;margin:0}
 .st-range input::-webkit-calendar-picker-indicator{margin:0}
+
+/* ===== iPhone (Safari) form fixes: applied site-wide =====
+   iOS gives date/month inputs and selects their own intrinsic width & height, so they overflow grid
+   cells and overlap neighbours. Reset them everywhere and give them the same height as text fields. */
+input[type=date],input[type=month],input[type=time],select{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box}
+input[type=date]::-webkit-date-and-time-value{margin:0;text-align:inherit}
+input[type=date]::-webkit-calendar-picker-indicator{margin:0}
+.field input[type=date],.field select{display:block;width:100%;height:50px;line-height:normal;padding-top:0;padding-bottom:0}
+.field input[type=date]{text-align:right}
+.field select,.st-range select{padding-inline-start:14px;padding-inline-end:36px;
+  background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+  background-position:left 18px center,left 13px center;background-size:5px 5px;background-repeat:no-repeat}
+.daynav input[type=date]{height:42px;padding:0 10px;text-align:center;min-width:0}
+.g2>*,.g3>*,.daynav>*{min-width:0}
+/* sheets must stop below the status bar / notch */
+.sheet{max-height:calc(100vh - env(safe-area-inset-top) - 12px);max-height:calc(100dvh - env(safe-area-inset-top) - 12px)}
+.toast{top:calc(12px + env(safe-area-inset-top))}
