@@ -393,3 +393,6 @@ input[type=date]::-webkit-calendar-picker-indicator{margin:0}
 /* sheets must stop below the status bar / notch */
 .sheet{max-height:calc(100vh - env(safe-area-inset-top) - 12px);max-height:calc(100dvh - env(safe-area-inset-top) - 12px)}
 .toast{top:calc(12px + env(safe-area-inset-top))}
+/* no double-tap / pinch zoom (app feel); every input ≥16px so iPhone never zooms on focus */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+input,select,textarea,.st-range input,.st-range select{font-size:16px}
