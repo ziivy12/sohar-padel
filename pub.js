@@ -13,6 +13,7 @@ function renderStatic(){
   $('bankName').textContent = s.bankName || '';
   $('bankNameBox').classList.toggle('hide', !s.bankName);
   $('ftWa').href = 'https://wa.me/' + s.wa;
+  document.querySelectorAll('.map-link').forEach(a => { a.href = s.map || '#'; a.classList.toggle('hide', !s.map); });
   if (!durs().includes(st.dur)) st.dur = durs()[0];
 }
 

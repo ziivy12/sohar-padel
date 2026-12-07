@@ -192,7 +192,7 @@ function fillSettings(){
   $('sOpen').innerHTML = $('sClose').innerHTML = opts;
   $('sOpen').value = s.open; $('sClose').value = s.close;
   $('sAhead').value = s.ahead; $('sAuto').value = s.auto ? '1' : '0';
-  $('sClosed').value = s.closed.join(', '); $('sWa').value = s.wa; $('sBank').value = s.bank; $('sBankName').value = s.bankName || ''; $('sNote').value = s.note; $('sPin').value = '';
+  $('sClosed').value = s.closed.join(', '); $('sWa').value = s.wa; $('sMap').value = s.map || ''; $('sBank').value = s.bank; $('sBankName').value = s.bankName || ''; $('sNote').value = s.note; $('sPin').value = '';
 }
 $('saveSet').onclick = async () => {
   const s = structuredClone(S());
@@ -201,7 +201,7 @@ $('saveSet').onclick = async () => {
   s.open = +$('sOpen').value; s.close = +$('sClose').value;
   s.ahead = Math.max(1, Math.min(90, +$('sAhead').value || 30)); s.auto = $('sAuto').value==='1';
   s.closed = $('sClosed').value.split(/[,،\s]+/).filter(x => /^\d{4}-\d{2}-\d{2}$/.test(x));
-  s.wa = $('sWa').value.replace(/\D/g,''); s.bank = $('sBank').value.trim(); s.bankName = $('sBankName').value.trim(); s.note = $('sNote').value.trim();
+  s.wa = $('sWa').value.replace(/\D/g,''); s.map = $('sMap').value.trim(); s.bank = $('sBank').value.trim(); s.bankName = $('sBankName').value.trim(); s.note = $('sNote').value.trim();
   const btn = $('saveSet'); btn.disabled = true;
   try { db.settings = await arpc('padel_admin_settings', { p_data: s, p_new_pin: $('sPin').value.trim() }); cacheSettings(); }
   catch(e){ toast(e.msg); return; } finally { btn.disabled = false; }
