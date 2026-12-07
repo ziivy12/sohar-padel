@@ -1,3 +1,4 @@
 previews/
 assets/post-offer.jpg
 *.txt
+!version.txt
