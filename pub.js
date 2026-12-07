@@ -9,7 +9,7 @@ function renderStatic(){
   $('infHours').textContent = hourTxt(s.open) + ' – ' + hourTxt(s.close);
   $('infPrice').innerHTML = durs().map(d => `<li><span>${d===60?'ساعة':d===90?'ساعة ونص':d===120?'ساعتين':AR(d)+' دقيقة'} <em>(${AR(d)} د)</em></span><b>${AR(priceOf(d))} ر.ع</b></li>`).join('');
   $('notice').textContent = s.note || '';
-  $('bankNum').textContent = s.bank;
+  $('bankNum').value = s.bank;
   $('bankName').textContent = s.bankName || '';
   $('bankNameBox').classList.toggle('hide', !s.bankName);
   $('ftWa').href = 'https://wa.me/' + s.wa;
@@ -140,25 +140,22 @@ document.querySelectorAll('.pay').forEach(p => p.onclick = () => {
   document.querySelectorAll('.pay').forEach(x => x.classList.remove('on'));
   p.classList.add('on'); st.pay = p.dataset.pay; $('bank').classList.toggle('hide', st.pay!=='bank');
 });
-function copyText(t){
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
-  const legacy = () => {
-    const ta = document.createElement('textarea'); ta.value = t;
-    ta.style.cssText = 'position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0';
-    document.body.appendChild(ta);
-    if (ios){ ta.contentEditable = 'true'; const r = document.createRange(); r.selectNodeContents(ta);
-      const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); ta.setSelectionRange(0, t.length); }
-    else { ta.focus(); ta.select(); }
-    let ok = false; try { ok = document.execCommand('copy'); } catch(e) {}
-    ta.remove(); getSelection().removeAllRanges(); return ok;
-  };
-  // iPhone home-screen apps refuse the Clipboard API, so copy synchronously there first
-  if (ios && legacy()) return Promise.resolve();
-  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).catch(() => legacy() ? undefined : Promise.reject());
-  return legacy() ? Promise.resolve() : Promise.reject();
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+function legacyCopy(t){ // desktop / Android fallback only: on iPhone execCommand says "ok" but copies nothing
+  const ta = document.createElement('textarea'); ta.value = t;
+  ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;font-size:16px'; document.body.appendChild(ta);
+  ta.focus(); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch(e) {}
+  ta.remove(); return ok;
 }
-$('copyBtn').onclick = () => { copyText(S().bank.replace(/\s/g,'')).then(() => { toast('تم نسخ الرقم ✅'); $('copyBtn').textContent = 'تم ✓'; setTimeout(() => $('copyBtn').textContent = 'نسخ', 2000); },
-  () => { const s = getSelection(), r = document.createRange(); r.selectNodeContents($('bankNum')); s.removeAllRanges(); s.addRange(r); toast('الرقم محدد، اضغط عليه مطولًا واختر نسخ'); }); };
+function selectBankNum(){ const i = $('bankNum'); i.focus(); i.setSelectionRange(0, i.value.length); }
+$('copyBtn').onclick = () => {
+  const t = S().bank.replace(/\s/g,'');
+  const ok = () => { toast('تم نسخ الرقم ✅'); $('copyBtn').textContent = 'تم ✓'; setTimeout(() => $('copyBtn').textContent = 'نسخ', 2000); };
+  const manual = () => { selectBankNum(); toast('الرقم محدد، اضغط عليه واختر «نسخ»'); };
+  // must be called straight from the tap (no await before it), or iPhone blocks it
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, () => (!IOS && legacyCopy(t)) ? ok() : manual());
+  else if (!IOS && legacyCopy(t)) ok(); else manual();
+};
 
 $('cta').onclick = async () => {
   const name = me ? me.name : $('name').value.trim(), phone = me ? me.phone : $('phone').value.trim();
