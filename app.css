@@ -237,6 +237,7 @@ footer .copy{font-size:12.5px}
 .mb .tm{font-weight:900;font-size:18px;margin-top:2px}
 .mb p{font-size:13px;color:var(--muted);margin-top:6px}
 .mb .x{margin-top:10px;background:#fdeceb;color:var(--red);font-weight:800;font-size:13px;padding:8px 12px;border-radius:10px}
+.mb .xw{display:inline-block;background:#e7f9ee;color:#128c4a;text-decoration:none}
 .sheet-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .sheet-h button{width:40px;height:40px;border-radius:12px;background:#f1f4fa;font-size:18px}
 .known{background:#e4f7ee;color:#0f7a4c;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;margin:-4px 0 12px}

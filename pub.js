@@ -101,13 +101,15 @@ function renderMine(){
   const up = all.filter(b => tEnd(b) > now && b.status!=='cancelled').sort((a,b) => tStart(a)-tStart(b));
   const old = all.filter(b => !up.includes(b)).sort((a,b) => tStart(b)-tStart(a)).slice(0,10);
   const card = (b, isOld) => { const [lbl,c,bg] = ST[b.status];
-    const canCancel = !isOld && tStart(b) - now > 2*3600000;
+    const active = !isOld && (b.status==='pending' || b.status==='confirmed');
+    const canCancel = active && b.mine && tStart(b) - now > 2*3600000;
+    const waCx = active && !canCancel ? `https://wa.me/${S().wa}?text=${encodeURIComponent('أبغى ألغي أو أعدّل حجزي رقم ' + b.id + ' (' + dateTxt(b.date) + ' ' + fmt(b.start).s + ')')}` : '';
     return `<div class="mb${isOld?' old':''}" style="--sc:${c};--sb:${bg}">
       <div class="mb-h"><b>${dateTxt(b.date)}</b><span class="badge">${lbl}</span></div>
       <div class="tm"><bdi>${fmt(b.start).s}</bdi> – <bdi>${fmt(b.start+b.dur).s}</bdi></div>
       <p>${AR(b.dur)} دقيقة · ${AR(b.price)} ر.ع · ${b.pay==='cash'?'كاش':'تحويل بنكي'} · ${esc(b.id)}</p>
       ${isOld?'':`<p>${MSG[b.status]}</p>`}
-      ${canCancel?`<button class="x" data-cx="${b.id}">إلغاء الحجز</button>`:''}</div>`; };
+      ${canCancel?`<button class="x" data-cx="${b.id}">إلغاء الحجز</button>`:''}${waCx?`<a class="x xw" target="_blank" href="${waCx}">للإلغاء أو التعديل راسلنا على الواتساب</a>`:''}</div>`; };
   $('mineList').innerHTML = (up.length ? up.map(b => card(b,false)).join('') : '<div class="empty">ما عندك حجوزات قادمة</div>')
     + (old.length ? '<div class="sec">حجوزات سابقة</div>' + old.map(b => card(b,true)).join('') : '');
 }
@@ -117,14 +119,14 @@ $('mineClose').onclick = () => $('ovMine').classList.remove('show');
 $('ovMine').onclick = e => { if (e.target.id==='ovMine') $('ovMine').classList.remove('show'); };
 $('mineGo').onclick = async () => { const p = $('minePhone').value.trim();
   if (!/^[79]\d{7}$/.test(p)){ toast('رقم الهاتف غير صحيح'); return; }
-  let list; try { list = await rpc('padel_my', { p_phone: p }); } catch(e){ toast(e.msg); return; }
+  let list; try { list = await rpc('padel_my', { p_phone: p, p_dev: DEV }); } catch(e){ toast(e.msg); return; }
   if (!list.length){ toast('ما لقينا حجوزات بهذا الرقم'); return; }
   list.forEach(b => seen[b.id] = b.status);
   myBk = list; me = { name:list[0].name, phone:p }; saveMe(); renderMe(); renderMine(); PWA.pushSubscribe(); };
 $('mineList').onclick = async e => { const b = e.target.closest('[data-cx]'); if (!b) return;
   if (b.dataset.sure !== '1'){ b.dataset.sure = '1'; b.textContent = 'متأكد؟ اضغط مرة ثانية للإلغاء'; return; }
   b.disabled = true; b.textContent = 'جاري الإلغاء…';
-  try { await rpc('padel_cancel', { p_id: b.dataset.cx, p_phone: me.phone }); } catch(e){ toast(e.msg); b.disabled = false; b.textContent = 'إلغاء الحجز'; b.dataset.sure = ''; return; }
+  try { await rpc('padel_cancel', { p_id: b.dataset.cx, p_phone: me.phone, p_dev: DEV }); } catch(e){ toast(e.msg); b.disabled = false; b.textContent = 'إلغاء الحجز'; b.dataset.sure = ''; return; }
   seen[b.dataset.cx] = 'cancelled'; toast('تم إلغاء الحجز'); await sync(); renderMine(); };
 $('meEdit').onclick = () => { $('name').value = me?.name || ''; $('phone').value = me?.phone || ''; me = null; saveMe(); renderMe(); $('name').focus(); };
 $('toMine').onclick = () => { $('ovDone').classList.remove('show'); st.start = null; renderSlots(); update(); openMine(); };
@@ -164,10 +166,10 @@ $('cta').onclick = async () => {
   if (!fits(st.day, st.start, st.dur)){ toast('هذا الوقت انحجز للتو، اختر وقت ثاني'); st.start = null; renderSlots(); update(); return; }
   const btn = $('cta'); btn.disabled = true; btn.textContent = 'جاري الحجز…';
   let r;
-  try { r = await rpc('padel_book', { p_name:name, p_phone:phone, p_date:st.day, p_start:st.start, p_dur:st.dur, p_pay:st.pay }); }
+  try { r = await rpc('padel_book', { p_name:name, p_phone:phone, p_date:st.day, p_start:st.start, p_dur:st.dur, p_pay:st.pay, p_dev: DEV }); }
   catch(e){ toast(e.msg); if (e.code==='TAKEN' || e.code==='PAST') st.start = null; btn.textContent = 'احجز الآن'; await sync(); update(); return; }
   btn.textContent = 'احجز الآن';
-  const b = { id:r.id, date:st.day, start:st.start, dur:st.dur, name, phone, pay:st.pay, price:+r.price, status:r.status };
+  const b = { id:r.id, date:st.day, start:st.start, dur:st.dur, name, phone, pay:st.pay, price:+r.price, status:r.status, mine:true };
   myBk.unshift(b); db.bookings.push({ date:b.date, start:b.start, dur:b.dur, status:'busy' });
   me = { name, phone }; seen[b.id] = b.status; saveMe(); renderMe(); PWA.pushSubscribe();
   const payTxt = b.pay==='cash' ? 'كاش في الملعب' : 'تحويل بنكي';
@@ -196,7 +198,7 @@ mountAppStrip($('appStrip'), {
 
 PWA.saveSub = s => rpc('padel_push_sub', { p_endpoint:s.endpoint, p_p256dh:s.p256dh, p_auth:s.auth, p_phone: me?.phone || '' });
 
-async function loadMine(){ if (!me){ myBk = []; return; } try { myBk = await rpc('padel_my', { p_phone: me.phone }); } catch(e) {} }
+async function loadMine(){ if (!me){ myBk = []; return; } try { myBk = await rpc('padel_my', { p_phone: me.phone, p_dev: DEV }); } catch(e) {} }
 let syncing = false;
 async function sync(){
   if (syncing) return; syncing = true;

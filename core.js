@@ -5,7 +5,7 @@ const ERR = { TAKEN:'هذا الوقت انحجز للتو، اختر وقت ث�
   DAY:'هذا اليوم غير متاح للحجز', CLOSED:'الملعب مغلق في هذا اليوم', HOURS:'الوقت خارج ساعات الدوام', PAST:'هذا الوقت فات، اختر وقت ثاني',
   LIMIT:'عندك ٥ حجوزات قادمة، ما تقدر تحجز أكثر', LATE:'ما تقدر تلغي قبل الموعد بأقل من ساعتين، تواصل معنا على الواتساب',
   NOTFOUND:'الحجز غير موجود', STATE:'ما ينفع هذا الإجراء على هذا الحجز', AUTH:'انتهت الجلسة، سجّل دخولك مرة ثانية',
-  PIN:'الرمز غير صحيح', LOCKED:'محاولات كثيرة، جرّب بعد ربع ساعة', PINFMT:'الرمز لازم يكون من ٤ إلى ٨ أرقام', DUR:'هذي المدة غير متاحة', PAY:'اختر طريقة الدفع' };
+  PIN:'الرمز غير صحيح', LOCKED:'محاولات كثيرة، جرّب بعد ربع ساعة', PINFMT:'الرمز لازم يكون من ٤ إلى ٨ أرقام', DUR:'هذي المدة غير متاحة', PAY:'اختر طريقة الدفع', NOTMINE:'تقدر تلغي الحجز بس من الجوال اللي حجزت منه، أو تواصل معنا على الواتساب' };
 async function rpc(fn, args){
   let r;
   try { r = await fetch(API + fn, { method:'POST', cache:'no-store', headers:{ apikey:API_KEY, 'Content-Type':'application/json' }, body: JSON.stringify(args || {}) }); }
@@ -24,6 +24,10 @@ let me = null, seen = {};
 try { me = JSON.parse(localStorage.getItem('spa_me')); seen = JSON.parse(localStorage.getItem('spa_seen')) || {}; } catch(e) {}
 function saveMe(){ try { me ? localStorage.setItem('spa_me', JSON.stringify(me)) : localStorage.removeItem('spa_me'); localStorage.setItem('spa_seen', JSON.stringify(seen)); } catch(e) {} }
 const S = () => db.settings;
+// device key: only the phone that made a booking can cancel it online
+let DEV = '';
+try { DEV = localStorage.getItem('spa_dev') || ''; } catch(e) {}
+if (DEV.length < 16){ DEV = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2,'0')).join(''); try { localStorage.setItem('spa_dev', DEV); } catch(e) {} }
 
 
 /* ================= HELPERS ================= */
