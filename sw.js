@@ -1,6 +1,6 @@
 /* صحار بادل أرينا — service worker: offline shell + notifications */
-const CACHE = 'spa-20261208054227';
-const SHELL = ['./', './index.html', './app.css', './core.js', './pwa.js', './pub.js', './adm.js',
+const CACHE = 'spa-20261208054946';
+const SHELL = ['./', './index.html', './app.css', './core.js', './i18n.js', './pwa.js', './pub.js', './adm.js',
   './admin/', './admin/index.html', './assets/logo-ig.jpg', './icons/app-192.png', './icons/admin-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).catch(()=>{})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k!==CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

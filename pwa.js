@@ -62,7 +62,7 @@ const PWA = (() => {
     if (!canNotify() || Notification.permission !== 'granted') return false;
     const r = reg || await navigator.serviceWorker.getRegistration(scope);
     if (!r) return false;
-    r.showNotification(title, { body, tag, renotify: true, lang: 'ar', dir: 'rtl',
+    r.showNotification(title, { body, tag, renotify: true, lang: EN ? 'en' : 'ar', dir: EN ? 'ltr' : 'rtl',
       icon: base + 'icons/' + (document.documentElement.dataset.app==='admin' ? 'admin-192.png' : 'app-192.png'),
       badge: base + 'icons/badge-96.png', data: { url: url || location.href } });
     return true;
@@ -84,13 +84,13 @@ function mountAppStrip(el, texts){
     el.classList.remove('hide');
     el.innerHTML = `<div class="as-ic"><img src="${el.dataset.icon}" alt=""></div>
       <div class="as-tx"><b>${needInstall ? texts.installT : texts.notifT}</b><small>${needInstall ? texts.installS : texts.notifS}</small></div>
-      <div class="as-bt">${needInstall ? `<button data-a="install">تثبيت</button>` : ''}${!needInstall && s.notif==='default' ? `<button data-a="notif">تفعيل</button>` : ''}</div>
-      <button class="as-x" data-a="close" aria-label="إخفاء">✕</button>`;
+      <div class="as-bt">${needInstall ? `<button data-a="install">${L('تثبيت','Install')}</button>` : ''}${!needInstall && s.notif==='default' ? `<button data-a="notif">${L('تفعيل','Enable')}</button>` : ''}</div>
+      <button class="as-x" data-a="close" aria-label="${L('إخفاء','Hide')}">✕</button>`;
   };
   el.onclick = async e => {
     const a = e.target.closest('[data-a]')?.dataset.a; if (!a) return;
     if (a === 'close'){ try { localStorage.setItem(closedKey, '1'); } catch(e){} draw(); return; }
-    if (a === 'notif'){ const p = await PWA.enable(); toast(p==='granted' ? 'تم تفعيل الإشعارات ✅' : p==='denied' ? 'الإشعارات مقفلة من إعدادات المتصفح' : 'ما تفعّلت الإشعارات'); draw(); return; }
+    if (a === 'notif'){ const p = await PWA.enable(); toast(p==='granted' ? L('تم تفعيل الإشعارات ✅','Notifications enabled ✅') : p==='denied' ? L('الإشعارات مقفلة من إعدادات المتصفح','Notifications are blocked in browser settings') : L('ما تفعّلت الإشعارات','Notifications not enabled')); draw(); return; }
     if (a === 'install'){
       if (PWA.state().canInstall){ await PWA.install(); draw(); }
       else $('ovIos').classList.add('show');
