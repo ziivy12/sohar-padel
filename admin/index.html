@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9QUML4pWyaoldB5xwEMKZFJs2tYWUxDjUz83V2Sydok='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://ndivzngrcfqasrrnbqpc.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta name="app-version" content="20261208060212">
+<meta name="app-version" content="20261208082618">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>لوحة الإدارة | صحار بادل أرينا</title>
 <meta name="theme-color" content="#0f2752">
@@ -36,7 +36,7 @@
   </div>
   <div id="panel" class="wrap aw hide" style="padding-bottom:60px">
     <div class="appstrip hide" id="appStrip" data-icon="../icons/admin-192.png"></div>
-    <div class="tabs"><button data-t="list" class="on">الحجوزات</button><button data-t="day">الجدول</button><button data-t="stats">الإحصائيات</button><button data-t="set">الإعدادات</button></div>
+    <div class="tabs"><button data-t="list" class="on">الحجوزات</button><button data-t="day">الجدول</button><button data-t="stats">الإحصائيات</button><button data-t="shop">المتجر <i id="shopBadge" class="hide"></i></button><button data-t="set">الإعدادات</button></div>
 
     <div id="t-list">
       <div class="daynav"><button id="dPrev">›</button><input type="date" id="dPick"><button id="dNext">‹</button><button class="tday" id="dToday">اليوم</button></div>
@@ -70,6 +70,24 @@
       </div>
       <div id="stLbl" class="st-lbl"></div>
       <div id="stOut"></div>
+    </div>
+
+    <div id="t-shop" class="hide">
+      <div class="stats">
+        <div class="stat warn"><small>طلبات جديدة</small><b id="shN">٠</b></div>
+        <div class="stat"><small>مبيعات اليوم</small><b id="shT">٠</b></div>
+        <div class="stat"><small>مبيعات الشهر</small><b id="shM">٠</b></div>
+      </div>
+      <div class="seg" id="shSeg"><button data-v="orders" class="on">الطلبات</button><button data-v="products">المنتجات</button></div>
+      <div id="shOrders">
+        <div class="filters" id="oFilters"><button data-f="open" class="on">المفتوحة</button><button data-f="new">جديدة</button><button data-f="ready">جاهزة</button><button data-f="done">تم الاستلام</button><button data-f="cancelled">ملغية</button></div>
+        <div class="bk-list" id="oList"></div>
+        <div id="oTop"></div>
+      </div>
+      <div id="shProducts" class="hide">
+        <div class="actions"><button class="btn pri" id="addProd">+ منتج جديد</button><a class="btn" href="../#shop" target="_blank" style="text-decoration:none;color:inherit">شوف المتجر ↗</a></div>
+        <div id="pList"></div>
+      </div>
     </div>
 
     <div id="t-set" class="hide">
@@ -141,6 +159,27 @@
     <button class="ghost" id="eDoneClose">تم</button>
   </div>
 </div></div>
+<!-- product edit -->
+<div class="ov" id="ovProd"><div class="sheet">
+  <div class="sheet-h"><h3 id="pT">منتج جديد</h3><button id="pX" aria-label="إغلاق">✕</button></div>
+  <div class="field"><label>صورة المنتج</label>
+    <div class="pimg"><div class="xi" id="pPrev"></div><label>📷 اختر صورة<input type="file" id="pFile" accept="image/*"></label><button id="pImgDel" type="button">حذف الصورة</button></div>
+    <small style="color:var(--muted);font-size:12px">بدون صورة يظهر رسم جاهز حسب نوع المنتج</small></div>
+  <div class="g2">
+    <div class="field"><label>الاسم</label><input id="pName" maxlength="60" placeholder="مثال: كور بادل HIT"></div>
+    <div class="field"><label>الاسم بالإنجليزي (اختياري)</label><input id="pNameEn" maxlength="60" dir="ltr" placeholder="HIT padel balls"></div>
+  </div>
+  <div class="field"><label>وصف قصير (اختياري)</label><input id="pDesc" maxlength="200" placeholder="مثال: علبة ٣ كرات"></div>
+  <div class="field"><label>الوصف بالإنجليزي (اختياري)</label><input id="pDescEn" maxlength="200" dir="ltr"></div>
+  <div class="field"><label>النوع</label><select id="pCat"><option value="balls">كور</option><option value="grips">مسكات</option><option value="rackets">مضارب</option><option value="gear">ملابس وإكسسوارات</option><option value="other">أخرى</option></select></div>
+  <div class="field"><label>البيع</label><select id="pKind"><option value="sale">للبيع</option><option value="rent">إيجار مع الحجز</option></select></div>
+  <div class="g2">
+    <div class="field"><label>السعر (ر.ع)</label><input id="pPrice" type="number" step="0.1" min="0.1" inputmode="decimal"></div>
+    <div class="field"><label>الكمية المتوفرة</label><input id="pStock" type="number" min="0" inputmode="numeric" placeholder="فاضي = بدون حد"></div>
+  </div>
+  <label class="sw" style="margin:4px 0 12px;display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="pActive" checked> يظهر في الموقع</label>
+  <div class="actions"><button class="btn pri" id="pSave" style="flex:1">حفظ</button><button class="btn" id="pDel" style="color:var(--red)">حذف المنتج</button></div>
+</div></div>
 <!-- iPhone install guide -->
 <div class="ov" id="ovIos"><div class="sheet">
   <div class="sheet-h"><h3>ثبّت «إدارة البادل» على جوالك</h3><button class="ios-x" aria-label="إغلاق">✕</button></div>
@@ -156,5 +195,6 @@
 <script src="../core.js"></script>
 <script src="../pwa.js"></script>
 <script src="../adm.js"></script>
+<script src="../adm-shop.js"></script>
 </body>
 </html>
