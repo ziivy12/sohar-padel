@@ -238,7 +238,7 @@ function renderStats(j){
     <div class="kpi"><small>متوسط الحجز</small><b>${total ? AR((+j.revenue / total).toFixed(1).replace(/\.0$/,'')) + ' ر.ع' : '—'}</b></div>
   </div>
   <div class="set"><h3>طريقة الدفع</h3>
-    <div class="split"><i style="width:${cashP}%"></i></div>
+    <div class="split${+j.revenue ? '' : ' empty'}"><i style="width:${cashP}%"></i></div>
     <div class="split-l"><span><em class="c1"></em>كاش <b>${money(j.cash)}</b></span><span><em class="c2"></em>تحويل <b>${money(j.bank)}</b></span></div></div>
   <div class="g2 mini">
     <div class="kpi warn"><small>بانتظار التأكيد</small><b>${AR(j.pending)}</b><small>${+j.pendingAmt ? 'مبلغ متوقع ' + money(j.pendingAmt) : ''}</small></div>

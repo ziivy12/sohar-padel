@@ -602,3 +602,5 @@ html[data-theme=dark] .bk-a .w{background:#1fb457;color:#fff;box-shadow:0 3px 0 
 html[data-theme=dark] .bk-a .no{background:transparent;color:#ff7b72;border-color:#6b2a26;box-shadow:0 3px 0 #2c1311}
 html[data-theme=dark] .bk-a .nt{background:transparent;color:#cfe0ff;border-color:#2f4266;box-shadow:0 3px 0 #141d30}
 html[data-theme=dark] .pr-row .ed{background:var(--blue);color:#fff;box-shadow:0 3px 0 #1d3f7a}
+.split.empty{background:var(--line)}
+.tabs button:has(i:not(.hide)){padding-inline-end:22px}.tabs button i{top:50%;transform:translateY(-50%);inset-inline-end:3px}

@@ -45,7 +45,8 @@ if (DEV.length < 16){ DEV = Array.from(crypto.getRandomValues(new Uint8Array(16)
 
 
 /* ================= HELPERS ================= */
-const AR = n => EN ? String(n) : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+// a lone Arabic zero «٠» looks like a dot/diamond in bold text, so plain 0 stays a Latin 0
+const AR = n => EN || String(n).trim() === '0' ? String(n).trim() : String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 const DN = EN ? ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'] : ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
 const MN = EN ? ['January','February','March','April','May','June','July','August','September','October','November','December'] : ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const $ = id => document.getElementById(id);
