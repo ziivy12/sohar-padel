@@ -604,3 +604,14 @@ html[data-theme=dark] .bk-a .nt{background:transparent;color:#cfe0ff;border-colo
 html[data-theme=dark] .pr-row .ed{background:var(--blue);color:#fff;box-shadow:0 3px 0 #1d3f7a}
 .split.empty{background:var(--line)}
 .tabs button:has(i:not(.hide)){padding-inline-end:22px}.tabs button i{top:50%;transform:translateY(-50%);inset-inline-end:3px}
+.tabs{gap:4px}.tabs button{flex:1 0 auto;min-width:max-content;padding-inline:10px}@media (max-width:400px){.tabs button{padding-inline:8px;font-size:13px}}@media (max-width:350px){.tabs button{padding-inline:6px;font-size:12px}}
+/* admin tabs: 5 equal columns, icon over label (always fits, no overflow) */
+.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;overflow:visible;padding:5px}
+.tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:8px 2px 7px;font-size:12.5px;line-height:1.15;white-space:nowrap}
+.tabs button svg{width:20px;height:20px;flex:none}
+.tabs button span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tabs button:has(i:not(.hide)){padding-inline-end:2px}
+.tabs button i{top:3px;transform:none;inset-inline-end:calc(50% - 22px)}
+@media (max-width:400px){.tabs button{font-size:11.5px;padding-inline:1px}}
+@media (max-width:350px){.tabs button{font-size:10.5px}.tabs button svg{width:18px;height:18px}}
+@media (max-width:340px){.tabs{gap:2px;padding:4px}.tabs button{font-size:10px;letter-spacing:-.2px}}
