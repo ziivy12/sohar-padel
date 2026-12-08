@@ -468,4 +468,6 @@ html[dir=ltr] .field input[type=date]{text-align:left}
 .topr>*{flex:none}
 html[dir=ltr] .tg:after{right:auto;left:3px}
 html[dir=ltr] .opn-sw input:checked+.opn-t+.tg:after{right:auto;left:23px}
-@media (max-width:400px){html[dir=ltr] .topr .ig{display:none}}
+@media (max-width:430px){.topr .ig{display:none}}
+.top{gap:10px}.brand{min-width:0;flex:1 1 auto}.brand>div{min-width:0}.brand b,.brand small{overflow:hidden;text-overflow:ellipsis}
+.brand b{white-space:normal}
