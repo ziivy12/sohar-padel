@@ -85,6 +85,7 @@ function renderShop(){
   // drop rentals from the cart if the booking link was removed
   Object.keys(SH.cart).forEach(id => { const p = prod(id); if (!p || (p.kind === 'rent' && !rentOk)) delete SH.cart[id]; });
   const n = cntOf(SH.cart), tot = sumOf(SH.cart);
+  $('shopDot').textContent = n ? AR(n) : ''; $('shopDot').classList.toggle('hide', !n);
   if (SH.view === 'cart' && !n) SH.view = 'list';
   if (SH.view === 'list'){
     body.innerHTML = (list.length ? `<div class="sp-grid">${list.map(p => `<div class="sp${SH.cart[p.id] ? ' on' : ''}${p.out ? ' out' : ''}"><div class="sp-i">${pImg(p)}${tag(p)}</div>
@@ -139,7 +140,7 @@ async function placeOrder(btn){
   SH.oseen[r.id] = 'new'; saveOseen();
   const bk = SH.pickup ? myBk.find(b => b.id === SH.pickup) : null;
   showDone(r, name, phone, SH.pay, bk);
-  SH.cart = {}; SH.pickup = ''; loadShop(); loadOrders();
+  SH.cart = {}; SH.pickup = ''; $('shopDot').classList.add('hide'); loadShop(); loadOrders();
 }
 function itemsTxt(items){ return items.map(i => (EN && i.name_en ? i.name_en : i.name) + (i.qty > 1 ? ' × ' + AR(i.qty) : '')).join(L('، ', ', ')); }
 function showDone(r, name, phone, pay, bk){
@@ -220,6 +221,7 @@ const _renderMine = renderMine;
 renderMine = function(){ _renderMine(); renderOrders(); };
 
 mountExtras(); mountShop(); loadShop();
+$('shopTop').onclick = () => openShop();
 if (me) loadOrders();
 // poll my open orders so the "ready" toast shows while the page is open
 setInterval(() => { if (!document.hidden && me && SH.orders.some(o => o.status === 'new' || o.status === 'ready')) loadOrders(); }, 20000);

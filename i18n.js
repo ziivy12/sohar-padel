@@ -48,7 +48,7 @@
       'في الآيفون الإشعارات تشتغل بس بعد ما تثبّت التطبيق على الشاشة الرئيسية.':'On iPhone, notifications only work after you install the app on the home screen.'
     };
     const A = { 'مثال: أحمد البلوشي':'e.g. Ahmed Al Balushi', 'اسمك':'Your name', 'الشهر السابق':'Previous month', 'الشهر التالي':'Next month',
-      'إنستقرام':'Instagram', 'واتساب':'WhatsApp', 'موقع الملعب':'Court location', 'رقم التحويل':'Transfer number', 'إغلاق':'Close',
+      'إنستقرام':'Instagram', 'واتساب':'WhatsApp', 'موقع الملعب':'Court location', 'رقم التحويل':'Transfer number', 'إغلاق':'Close', 'المتجر':'Shop',
       'شعار صحار بادل أرينا':'Sohar Padel Arena logo', 'لاعب في الملعب':'A player on the court', 'الملعب وقت الغروب':'The court at sunset' };
     const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
