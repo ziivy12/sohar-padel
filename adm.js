@@ -63,11 +63,11 @@ function renderList(){
       <div class="bk-h" style="margin-top:6px"><div class="who"><b>${esc(b.name)}</b>${b.phone?`<small>+968 ${esc(b.phone)}</small>`:''}</div></div>
       <div class="bk-m">${isBlock?'':`<span>المدة <b>${AR(b.dur)} د</b></span><span>المبلغ <b>${AR(b.price)} ر.ع</b></span><span>الدفع <b>${b.pay==='cash'?'كاش':'تحويل'}</b></span>`}${b.open ? `<span>🎾 <b>مباراة مفتوحة ${AR(b.taken)}/${AR(b.need)}</b>${(b.mp||[]).map(m => ' · ' + esc(m.name) + ' <bdi>' + esc(m.phone) + '</bdi>').join('')}</span>` : ''}<span>${esc(b.id)}</span>${b.src && b.src!=='site' ? `<span>عبر <b>${SRC[b.src]||''}</b></span>` : ''}${b.note?`<span>📝 ${esc(b.note)}</span>`:''}</div>${typeof shopLine==='function' ? shopLine(b.id) : ''}
       <div class="bk-a">
-        ${b.status==='pending'?`<button class="ok" data-a="confirm" data-id="${b.id}">تأكيد</button>`:''}
-        ${b.status==='pending'||b.status==='confirmed'?`<button class="no" data-a="cancel" data-id="${b.id}">إلغاء</button>`:''}
-        ${b.status==='cancelled'?`<button data-a="restore" data-id="${b.id}">استرجاع</button>`:''}
-        ${isBlock?`<button class="no" data-a="del" data-id="${b.id}">فتح الوقت</button>`:`<button data-a="edit" data-id="${b.id}">تعديل</button>`}
-        ${b.phone?`<a class="w" target="_blank" href="https://wa.me/968${esc(b.phone)}?text=${encodeURIComponent(conf)}">واتساب</a>`:''}
+        ${b.status==='pending'?`<button class="ok" data-a="confirm" data-id="${b.id}">✓ تأكيد</button>`:''}
+        ${b.status==='pending'||b.status==='confirmed'?`<button class="no" data-a="cancel" data-id="${b.id}">✕ إلغاء</button>`:''}
+        ${b.status==='cancelled'?`<button class="nt" data-a="restore" data-id="${b.id}">↺ استرجاع</button>`:''}
+        ${isBlock?`<button class="no" data-a="del" data-id="${b.id}">🔓 فتح الوقت</button>`:`<button class="nt" data-a="edit" data-id="${b.id}">✎ تعديل</button>`}
+        ${b.phone?`<a class="w" target="_blank" href="https://wa.me/968${esc(b.phone)}?text=${encodeURIComponent(conf)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg> واتساب</a>`:''}
       </div></div>`;
   }).join('') : '<div class="empty">لا توجد حجوزات في هذا اليوم</div>';
 }

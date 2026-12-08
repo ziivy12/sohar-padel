@@ -52,10 +52,10 @@ function renderOrdersA(){
         <div class="od-tot"><span>الإجمالي</span><span>${omrA(o.total)}</span></div></div>
       <div class="bk-m"><span>الدفع <b>${o.pay === 'cash' ? 'كاش' : 'تحويل'}</b></span><span>${o.bk ? `الاستلام مع حجز <b>${dateTxt(o.bk.date)} · ${fmt(o.bk.start).s}</b>` : 'استلام من الملعب'}</span><span>${timeA(o.created)}</span>${o.note ? `<span>📝 ${esc(o.note)}</span>` : ''}</div>
       <div class="bk-a">
-        ${o.status === 'new' ? `<button class="ok" data-oa="ready" data-id="${esc(o.id)}">جاهز</button>` : ''}
-        ${o.status === 'new' || o.status === 'ready' ? `<button class="ok" data-oa="done" data-id="${esc(o.id)}">تم التسليم</button><button class="no" data-oa="cancel" data-id="${esc(o.id)}">إلغاء</button>` : ''}
-        ${o.status === 'cancelled' ? `<button data-oa="reopen" data-id="${esc(o.id)}">استرجاع</button>` : ''}
-        <a class="w" target="_blank" href="https://wa.me/968${esc(o.phone)}?text=${encodeURIComponent(msg)}">واتساب</a>
+        ${o.status === 'new' ? `<button class="go" data-oa="ready" data-id="${esc(o.id)}">🛍️ جاهز</button>` : ''}
+        ${o.status === 'new' || o.status === 'ready' ? `<button class="ok" data-oa="done" data-id="${esc(o.id)}">✓ تم التسليم</button><button class="no" data-oa="cancel" data-id="${esc(o.id)}">✕ إلغاء</button>` : ''}
+        ${o.status === 'cancelled' ? `<button class="nt" data-oa="reopen" data-id="${esc(o.id)}">↺ استرجاع</button>` : ''}
+        <a class="w" target="_blank" href="https://wa.me/968${esc(o.phone)}?text=${encodeURIComponent(msg)}"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm4.5 12.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 2s.8 2.3.9 2.5c.1.2 1.6 2.5 4 3.5 1.5.6 2 .7 2.8.6.4-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg> واتساب</a>
       </div></div>`; }).join('') : `<div class="empty">${f === 'open' ? 'ما في طلبات مفتوحة 👌' : 'ما في طلبات هنا'}</div>`;
   const top = as.kpi?.top || [];
   $('oTop').innerHTML = top.length ? `<div class="set"><h3>الأكثر مبيعًا هذا الشهر · ${AR(as.kpi.monthN)} طلب</h3>${top.map((t, i) => `<div class="tp"><span>${AR(i+1)}</span><div><b>${esc(t.name)}</b></div><em>${AR(t.qty)} قطعة · ${omrA(t.amt)}</em></div>`).join('')}</div>` : '';
