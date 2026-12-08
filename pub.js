@@ -1,4 +1,5 @@
 /* ================= PUBLIC PAGE ================= */
+const OPEN_AHEAD = 6*3600000, OPEN_CUT = 3*3600000; // open match: book ≥6h ahead, auto-cancel 3h before if not full
 const st = { day: key(today0()), month: today0(), dur: 60, start: null, pay: 'bank', open: false, seats: 1 };
 const maxDay = () => addD(today0(), S().ahead - 1);
 
@@ -47,7 +48,7 @@ function renderSlots(){
     let g = '';
     for (let s=Math.max(a,o); s<Math.min(b,c); s+=30){
       const f = fmt(s); let cls = 'slot', ok = false;
-      if (slotMs(st.day, s) < now) cls += ' past';
+      if (slotMs(st.day, s) < now || (st.open && slotMs(st.day, s) < now + OPEN_AHEAD)) cls += ' past';
       else if (occ.has(s)) cls += ' booked';
       else if (!fits(st.day, s, st.dur)) cls += ' short';
       else ok = true;
@@ -104,7 +105,7 @@ function renderMine(){
     const active = !isOld && (b.status==='pending' || b.status==='confirmed');
     const host = b.role !== 'joined';
     const canCancel = host && active && b.mine && tStart(b) - now > 2*3600000;
-    const canLeave = !host && b.mine && b.status==='pending' && tStart(b) - now > 2*3600000;
+    const canLeave = !host && b.mine && b.status==='pending' && tStart(b) - now > OPEN_CUT;
     const waCx = host && active && !canCancel ? `https://wa.me/${S().wa}?text=${encodeURIComponent(L('أبغى ألغي أو أعدّل حجزي رقم ','I want to cancel or change my booking ') + b.id + ' (' + dateTxt(b.date) + ' ' + fmt(b.start).s + ')')}` : '';
     return `<div class="mb${isOld && !(b.canRate && b.mine) ? ' old' : ''}" style="--sc:${c};--sb:${bg}">
       <div class="mb-h"><b>${dateTxt(b.date)}</b><span class="badge">${lbl}</span></div>
@@ -229,7 +230,7 @@ function rateBlock(b){
 }
 function renderOpen(){
   const mineIds = new Set(myBk.map(b => b.id));
-  const list = openM.filter(m => slotMs(m.date, m.start) - nowMs() > 2*3600000);
+  const list = openM.filter(m => slotMs(m.date, m.start) - nowMs() > OPEN_CUT);
   $('openBox').classList.toggle('hide', !list.length);
   $('openList').innerHTML = list.map(m => {
     const dots = Array.from({length: m.need}, (_, i) => `<i class="${i < m.taken ? 'on' : ''}"></i>`).join('');
@@ -277,9 +278,11 @@ function renderOpenOpt(){
   $('opnMore').classList.toggle('hide', !st.open);
   document.querySelectorAll('#seats button').forEach(x => x.classList.toggle('on', +x.dataset.n === st.seats));
   const need = 4 - st.seats;
-  $('opnNote').textContent = EN ? `Your booking will show at the top of the page and you need ${need} more ${need === 1 ? 'player' : 'players'}. It's confirmed automatically once 4 join; if not full 2 hours before the start it's cancelled and you're notified. The host pays the full amount.` : `بيظهر حجزك فوق في الصفحة، وتحتاجون ${AR(need)} ${need === 1 ? 'لاعب' : 'لاعبين'}. أول ما يكتمل ٤ يتأكد الحجز تلقائيًا، وإذا ما اكتمل قبل الموعد بساعتين ينلغى ويوصلكم إشعار. المبلغ كامل على صاحب الحجز.`;
+  $('opnNote').textContent = EN ? `Your booking will show at the top of the page and you need ${need} more ${need === 1 ? 'player' : 'players'}. It's confirmed automatically once 4 join; if not full 3 hours before the start it's cancelled so others can book it, and you're notified. Open matches need booking at least 6 hours ahead. The host pays the full amount.` : `بيظهر حجزك فوق في الصفحة، وتحتاجون ${AR(need)} ${need === 1 ? 'لاعب' : 'لاعبين'}. أول ما يكتمل ٤ يتأكد الحجز تلقائيًا، وإذا ما اكتمل قبل الموعد بـ٣ ساعات ينلغى عشان ينفتح الوقت لغيركم ويوصلكم إشعار. المباراة المفتوحة تنحجز قبل موعدها بـ٦ ساعات على الأقل. المبلغ كامل على صاحب الحجز.`;
 }
-$('opnOn').onchange = () => { st.open = $('opnOn').checked; renderOpenOpt(); };
+$('opnOn').onchange = () => { st.open = $('opnOn').checked;
+  if (st.open && st.start !== null && slotMs(st.day, st.start) < nowMs() + OPEN_AHEAD){ st.start = null; toast(ERR.OPENLATE); }
+  renderOpenOpt(); renderSlots(); update(); };
 $('seats').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; st.seats = +b.dataset.n; renderOpenOpt(); };
 renderOpenOpt();
 

@@ -39,7 +39,7 @@
       'موقع الملعب على الخريطة':'Court location on the map', 'تم':'Done',
       'اكتب رقمك اللي حجزت فيه عشان تشوف حجوزاتك.':'Enter the number you booked with to see your bookings.', 'عرض حجوزاتي':'Show my bookings',
       'انضم للمباراة':'Join the match',
-      'الدفع على صاحب الحجز، وتتفاهمون بينكم. إذا ما اكتمل العدد قبل الموعد بساعتين تنلغى المباراة ويوصلك إشعار.':'The host pays, and you settle it between you. If the match isn\'t full 2 hours before the start, it\'s cancelled and you\'re notified.',
+      'الدفع على صاحب الحجز، وتتفاهمون بينكم. إذا ما اكتمل العدد قبل الموعد بـ٣ ساعات تنلغى المباراة ويوصلك إشعار.':'The host pays, and you settle it between you. If the match isn\'t full 3 hours before the start, it\'s cancelled and you\'re notified.',
       'ثبّت «صحار بادل» على جوالك':'Install Sohar Padel on your phone',
       'اضغط زر المشاركة':'Tap the Share button', 'أسفل الشاشة في سفاري':'at the bottom of Safari',
       'اختر «إضافة إلى الشاشة الرئيسية»':'Choose "Add to Home Screen"',
